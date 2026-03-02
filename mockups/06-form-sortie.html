@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NKAP - Nouvelle Sortie</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { nkap: { 400: '#4ade80', 500: '#22c55e', 600: '#16a34a' }, dark: { 400: '#94a3b8', 500: '#64748b', 700: '#334155', 800: '#1e293b', 900: '#0f172a' } } } } }</script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08)
+        }
+
+        .input-field {
+            background: rgba(255, 255, 255, 0.05);
+            border: 1px solid rgba(255, 255, 255, 0.1);
+            transition: all .3s
+        }
+
+        .input-field:focus {
+            border-color: #4ade80;
+            box-shadow: 0 0 0 3px rgba(74, 222, 128, 0.1);
+            outline: none
+        }
+    </style>
+</head>
+
+<body class="text-white pb-8">
+    <!-- Header -->
+    <div class="flex items-center gap-4 px-5 pt-6 pb-4">
+        <a href="01-dashboard.html"
+            class="w-10 h-10 glass rounded-xl flex items-center justify-center text-dark-400 hover:text-white">←</a>
+        <h1 class="text-xl font-bold">Nouvelle Sortie</h1>
+    </div>
+
+    <!-- Amount Display -->
+    <div
+        class="mx-5 mt-2 bg-gradient-to-br from-rose-900/40 to-rose-800/20 border border-rose-500/15 rounded-3xl p-8 text-center">
+        <p class="text-rose-400/70 text-sm font-medium mb-2">Montant de la sortie</p>
+        <div class="flex items-baseline justify-center gap-2">
+            <span class="text-5xl font-extrabold text-rose-400">15 000</span>
+            <span class="text-rose-400/50 text-lg font-medium">FCFA</span>
+        </div>
+        <div class="flex items-center justify-center gap-2 mt-3">
+            <svg class="w-4 h-4 text-rose-400/60" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 14l-7 7m0 0l-7-7m7 7V3" />
+            </svg>
+            <p class="text-rose-400/60 text-sm">Votre solde passera à <span class="font-bold text-rose-400">435 000
+                    FCFA</span></p>
+        </div>
+    </div>
+
+    <!-- Form -->
+    <div class="px-5 mt-6 space-y-5">
+        <!-- Type -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Type de
+                sortie</label>
+            <div class="grid grid-cols-2 gap-3">
+                <button class="glass rounded-2xl p-4 text-center border-2 border-rose-500/40 bg-rose-500/10">
+                    <div
+                        class="w-12 h-12 mx-auto rounded-2xl bg-rose-500/15 flex items-center justify-center mb-2 text-2xl">
+                        🛒</div>
+                    <p class="font-bold text-sm text-rose-400">Dépense</p>
+                    <p class="text-dark-500 text-[10px] mt-0.5">Achat, facture, etc.</p>
+                </button>
+                <button class="glass rounded-2xl p-4 text-center">
+                    <div
+                        class="w-12 h-12 mx-auto rounded-2xl bg-amber-500/15 flex items-center justify-center mb-2 text-2xl">
+                        🤲</div>
+                    <p class="font-semibold text-sm text-dark-400">Prêt</p>
+                    <p class="text-dark-500 text-[10px] mt-0.5">Argent prêté</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Montant -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Montant</label>
+            <div class="relative">
+                <input type="text" value="15 000"
+                    class="input-field w-full rounded-2xl px-5 py-4 text-lg font-bold text-white pr-20" readonly>
+                <span class="absolute right-5 top-1/2 -translate-y-1/2 text-dark-500 font-medium">FCFA</span>
+            </div>
+        </div>
+
+        <!-- Objectif -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Objectif /
+                Motif</label>
+            <input type="text" value="Courses au marché Mokolo"
+                class="input-field w-full rounded-2xl px-5 py-4 text-sm text-white" readonly>
+        </div>
+
+        <!-- Budget concerné -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Budget
+                concerné</label>
+            <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-orange-500/15 flex items-center justify-center text-lg">🍽</div>
+                    <div>
+                        <p class="font-semibold text-sm">Alimentation</p>
+                        <p class="text-dark-500 text-[11px]">65 000 / 100 000 FCFA • 65%</p>
+                    </div>
+                </div>
+                <svg class="w-5 h-5 text-dark-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                </svg>
+            </div>
+            <!-- Impact preview -->
+            <div class="mt-2 glass rounded-xl p-3 border-l-4 border-amber-400/50">
+                <p class="text-xs text-dark-400">Après cette dépense: <span class="text-amber-400 font-semibold">80 000
+                        / 100 000</span> (80%)</p>
+            </div>
+        </div>
+
+        <!-- Destination -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Destination</label>
+            <input type="text" value="Marché Mokolo — Yaoundé"
+                class="input-field w-full rounded-2xl px-5 py-4 text-sm text-white" readonly>
+            <p class="text-dark-500 text-xs mt-2 ml-1">Où va cet argent ?</p>
+        </div>
+
+        <!-- Date -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Date</label>
+            <div class="input-field rounded-2xl px-5 py-4 flex items-center gap-3">
+                <svg class="w-5 h-5 text-dark-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                        d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                </svg>
+                <span class="text-sm">02 Mars 2026</span>
+            </div>
+        </div>
+    </div>
+
+    <!-- Actions -->
+    <div class="px-5 mt-8 space-y-3">
+        <button
+            class="w-full py-4 bg-gradient-to-r from-rose-500 to-rose-600 rounded-2xl font-bold text-lg shadow-lg shadow-rose-500/25 active:scale-[0.98] transition-all">
+            ✓ Enregistrer la sortie
+        </button>
+        <a href="01-dashboard.html"
+            class="block w-full py-4 glass rounded-2xl font-semibold text-center text-dark-400">Annuler</a>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,80 @@
+// NKAP Theme Variables
+// Dark mode with green accent
+
+:root {
+    // Primary - Green
+    --ion-color-primary: #22c55e;
+    --ion-color-primary-rgb: 34, 197, 94;
+    --ion-color-primary-contrast: #000000;
+    --ion-color-primary-shade: #16a34a;
+    --ion-color-primary-tint: #4ade80;
+
+    // Success - Green
+    --ion-color-success: #22c55e;
+    --ion-color-success-rgb: 34, 197, 94;
+    --ion-color-success-contrast: #000000;
+    --ion-color-success-shade: #16a34a;
+    --ion-color-success-tint: #4ade80;
+
+    // Danger - Rose
+    --ion-color-danger: #f43f5e;
+    --ion-color-danger-rgb: 244, 63, 94;
+    --ion-color-danger-contrast: #ffffff;
+    --ion-color-danger-shade: #e11d48;
+    --ion-color-danger-tint: #fb7185;
+
+    // Warning - Amber
+    --ion-color-warning: #f59e0b;
+    --ion-color-warning-rgb: 245, 158, 11;
+    --ion-color-warning-contrast: #000000;
+    --ion-color-warning-shade: #d97706;
+    --ion-color-warning-tint: #fbbf24;
+
+    // Dark backgrounds
+    --ion-background-color: #0f172a;
+    --ion-background-color-rgb: 15, 23, 42;
+    --ion-text-color: #ffffff;
+    --ion-text-color-rgb: 255, 255, 255;
+
+    --ion-color-step-50: #1e293b;
+    --ion-color-step-100: #1e293b;
+    --ion-color-step-150: #334155;
+    --ion-color-step-200: #334155;
+    --ion-color-step-250: #475569;
+    --ion-color-step-300: #475569;
+    --ion-color-step-350: #64748b;
+    --ion-color-step-400: #64748b;
+    --ion-color-step-450: #94a3b8;
+    --ion-color-step-500: #94a3b8;
+    --ion-color-step-550: #cbd5e1;
+    --ion-color-step-600: #cbd5e1;
+    --ion-color-step-650: #e2e8f0;
+    --ion-color-step-700: #e2e8f0;
+    --ion-color-step-750: #f1f5f9;
+    --ion-color-step-800: #f1f5f9;
+    --ion-color-step-850: #f8fafc;
+    --ion-color-step-900: #f8fafc;
+    --ion-color-step-950: #ffffff;
+
+    --ion-toolbar-background: #0f172a;
+    --ion-tab-bar-background: #0f172a;
+    --ion-item-background: transparent;
+    --ion-card-background: rgba(255, 255, 255, 0.05);
+}
+
+// Force dark mode globally
+body {
+    background: #0f172a;
+    color: #fff;
+}
+
+ion-content {
+    --background: #0f172a;
+}
+
+// Global glassmorphism utility
+.glass {
+    background: rgba(255, 255, 255, 0.05);
+    backdrop-filter: blur(20px);
+    border: 1px solid rgba(255, 255, 255, 0.08);
+}

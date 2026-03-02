@@ -1,0 +1,206 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NKAP - Export Excel</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { nkap: { 400: '#4ade80', 500: '#22c55e', 600: '#16a34a' }, dark: { 400: '#94a3b8', 500: '#64748b', 700: '#334155', 800: '#1e293b', 900: '#0f172a' } } } } }</script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08)
+        }
+    </style>
+</head>
+
+<body class="text-white pb-8">
+    <!-- Header -->
+    <div class="flex items-center gap-4 px-5 pt-6 pb-4">
+        <a href="07-historique.html"
+            class="w-10 h-10 glass rounded-xl flex items-center justify-center text-dark-400 hover:text-white">←</a>
+        <h1 class="text-xl font-bold">Export Excel</h1>
+    </div>
+
+    <!-- Illustration -->
+    <div class="text-center py-6">
+        <div
+            class="w-24 h-24 mx-auto rounded-3xl bg-gradient-to-br from-cyan-500/20 to-cyan-600/20 border border-cyan-500/20 flex items-center justify-center mb-3">
+            <span class="text-5xl">📊</span>
+        </div>
+        <p class="text-dark-400 text-sm px-10">Exportez vos données dans un fichier Excel pour vos statistiques</p>
+    </div>
+
+    <!-- Form -->
+    <div class="px-5 space-y-5">
+        <!-- Période -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Période</label>
+            <div class="grid grid-cols-2 gap-3">
+                <div>
+                    <p class="text-xs text-dark-500 mb-1.5 ml-1">Du</p>
+                    <div class="glass rounded-2xl px-4 py-3.5 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-dark-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-sm">01/03/2026</span>
+                    </div>
+                </div>
+                <div>
+                    <p class="text-xs text-dark-500 mb-1.5 ml-1">Au</p>
+                    <div class="glass rounded-2xl px-4 py-3.5 flex items-center gap-2">
+                        <svg class="w-4 h-4 text-dark-500" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                                d="M8 7V3m8 4V3m-9 8h10M5 21h14a2 2 0 002-2V7a2 2 0 00-2-2H5a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                        </svg>
+                        <span class="text-sm">31/03/2026</span>
+                    </div>
+                </div>
+            </div>
+            <!-- Quick filters -->
+            <div class="flex gap-2 mt-3">
+                <button
+                    class="px-3 py-1.5 rounded-lg text-[11px] font-medium bg-cyan-500/15 border border-cyan-500/25 text-cyan-400">Ce
+                    mois</button>
+                <button class="px-3 py-1.5 rounded-lg text-[11px] font-medium glass text-dark-400">Mois dernier</button>
+                <button class="px-3 py-1.5 rounded-lg text-[11px] font-medium glass text-dark-400">3 mois</button>
+                <button class="px-3 py-1.5 rounded-lg text-[11px] font-medium glass text-dark-400">Année</button>
+            </div>
+        </div>
+
+        <!-- Données à inclure -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-3">Données à
+                inclure</label>
+            <div class="space-y-2">
+                <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📥</span>
+                        <p class="font-medium text-sm">Entrées (revenus)</p>
+                    </div>
+                    <div class="w-10 h-6 bg-nkap-500 rounded-full relative">
+                        <div class="absolute top-0.5 right-0.5 w-5 h-5 bg-white rounded-full shadow"></div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📤</span>
+                        <p class="font-medium text-sm">Sorties (dépenses)</p>
+                    </div>
+                    <div class="w-10 h-6 bg-nkap-500 rounded-full relative">
+                        <div class="absolute top-0.5 right-0.5 w-5 h-5 bg-white rounded-full shadow"></div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">📊</span>
+                        <p class="font-medium text-sm">Résumé budgets</p>
+                    </div>
+                    <div class="w-10 h-6 bg-nkap-500 rounded-full relative">
+                        <div class="absolute top-0.5 right-0.5 w-5 h-5 bg-white rounded-full shadow"></div>
+                    </div>
+                </div>
+                <div class="glass rounded-2xl p-4 flex items-center justify-between">
+                    <div class="flex items-center gap-3">
+                        <span class="text-lg">🤝</span>
+                        <p class="font-medium text-sm">Prêts & Emprunts</p>
+                    </div>
+                    <div class="w-10 h-6 bg-dark-700 rounded-full relative">
+                        <div class="absolute top-0.5 left-0.5 w-5 h-5 bg-dark-400 rounded-full shadow"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <!-- Format -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-3">Format du
+                fichier</label>
+            <div class="grid grid-cols-3 gap-3">
+                <button class="glass rounded-2xl p-4 text-center border-2 border-cyan-500/40 bg-cyan-500/10">
+                    <div class="text-2xl mb-1">📗</div>
+                    <p class="font-bold text-xs text-cyan-400">.xlsx</p>
+                    <p class="text-dark-500 text-[10px]">Excel</p>
+                </button>
+                <button class="glass rounded-2xl p-4 text-center">
+                    <div class="text-2xl mb-1">📄</div>
+                    <p class="font-semibold text-xs text-dark-400">.csv</p>
+                    <p class="text-dark-500 text-[10px]">CSV</p>
+                </button>
+                <button class="glass rounded-2xl p-4 text-center">
+                    <div class="text-2xl mb-1">📋</div>
+                    <p class="font-semibold text-xs text-dark-400">.pdf</p>
+                    <p class="text-dark-500 text-[10px]">PDF</p>
+                </button>
+            </div>
+        </div>
+
+        <!-- Preview -->
+        <div>
+            <label class="text-sm font-semibold text-dark-400 uppercase tracking-wider block mb-2">Aperçu du
+                fichier</label>
+            <div class="glass rounded-2xl p-4 overflow-x-auto">
+                <table class="w-full text-[10px]">
+                    <thead>
+                        <tr class="text-dark-400 border-b border-white/10">
+                            <th class="text-left py-2 pr-3">Date</th>
+                            <th class="text-left py-2 pr-3">Type</th>
+                            <th class="text-left py-2 pr-3">Catégorie</th>
+                            <th class="text-right py-2">Montant</th>
+                        </tr>
+                    </thead>
+                    <tbody class="text-dark-400">
+                        <tr class="border-b border-white/5">
+                            <td class="py-1.5 pr-3">02/03</td>
+                            <td class="pr-3">Dépense</td>
+                            <td class="pr-3">Alimentation</td>
+                            <td class="text-right text-rose-400">-15 000</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="py-1.5 pr-3">02/03</td>
+                            <td class="pr-3">Dépense</td>
+                            <td class="pr-3">Transport</td>
+                            <td class="text-right text-rose-400">-3 000</td>
+                        </tr>
+                        <tr class="border-b border-white/5">
+                            <td class="py-1.5 pr-3">01/03</td>
+                            <td class="pr-3">Revenu</td>
+                            <td class="pr-3">Salaire</td>
+                            <td class="text-right text-emerald-400">+250 000</td>
+                        </tr>
+                        <tr>
+                            <td class="py-1.5 pr-3 text-dark-500" colspan="4">... 12 lignes au total</td>
+                        </tr>
+                    </tbody>
+                </table>
+            </div>
+        </div>
+    </div>
+
+    <!-- Export Button -->
+    <div class="px-5 mt-8">
+        <button
+            class="w-full py-4 bg-gradient-to-r from-cyan-500 to-cyan-600 rounded-2xl font-bold text-lg shadow-lg shadow-cyan-500/25 active:scale-[0.98] transition-all flex items-center justify-center gap-3">
+            <svg class="w-6 h-6" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2"
+                    d="M12 10v6m0 0l-3-3m3 3l3-3m2 8H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z" />
+            </svg>
+            Exporter le fichier
+        </button>
+    </div>
+</body>
+
+</html>

@@ -1,0 +1,185 @@
+<!DOCTYPE html>
+<html lang="fr">
+
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>NKAP - Notifications</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap"
+        rel="stylesheet">
+    <script>tailwind.config = { theme: { extend: { fontFamily: { sans: ['Inter', 'sans-serif'] }, colors: { nkap: { 400: '#4ade80', 500: '#22c55e', 600: '#16a34a' }, dark: { 400: '#94a3b8', 500: '#64748b', 700: '#334155', 800: '#1e293b', 900: '#0f172a' } } } } }</script>
+    <style>
+        body {
+            font-family: 'Inter', sans-serif;
+            background: #0f172a;
+            max-width: 430px;
+            margin: 0 auto;
+            min-height: 100vh
+        }
+
+        .glass {
+            background: rgba(255, 255, 255, 0.05);
+            backdrop-filter: blur(20px);
+            border: 1px solid rgba(255, 255, 255, 0.08)
+        }
+
+        .pulse {
+            animation: pulse 2s infinite
+        }
+
+        @keyframes pulse {
+
+            0%,
+            100% {
+                opacity: 1
+            }
+
+            50% {
+                opacity: .6
+            }
+        }
+    </style>
+</head>
+
+<body class="text-white pb-8">
+    <!-- Header -->
+    <div class="flex items-center justify-between px-5 pt-6 pb-4">
+        <div class="flex items-center gap-4">
+            <a href="01-dashboard.html"
+                class="w-10 h-10 glass rounded-xl flex items-center justify-center text-dark-400 hover:text-white">←</a>
+            <h1 class="text-xl font-bold">Notifications</h1>
+        </div>
+        <button class="text-xs text-nkap-400 font-medium">Tout marquer lu</button>
+    </div>
+
+    <!-- Active Alert -->
+    <div class="mx-5 mb-5 bg-gradient-to-br from-red-900/40 to-red-800/20 border border-red-500/25 rounded-2xl p-5">
+        <div class="flex items-start gap-3">
+            <div class="w-12 h-12 rounded-2xl bg-red-500/20 flex items-center justify-center flex-shrink-0">
+                <span class="text-2xl pulse">🚨</span>
+            </div>
+            <div class="flex-1">
+                <p class="font-bold text-red-300">Alerte seuil critique !</p>
+                <p class="text-dark-400 text-sm mt-1">Votre solde est dangerousement proche du seuil critique de <span
+                        class="text-red-400 font-semibold">50 000 FCFA</span></p>
+                <div class="mt-3 bg-dark-900/50 rounded-xl p-3">
+                    <div class="flex justify-between text-sm mb-2">
+                        <span class="text-dark-400">Solde actuel</span>
+                        <span class="font-bold text-red-400">62 000 FCFA</span>
+                    </div>
+                    <div class="w-full h-2.5 bg-dark-800 rounded-full overflow-hidden">
+                        <div class="h-full bg-gradient-to-r from-red-500 to-red-400 rounded-full" style="width:85%">
+                        </div>
+                    </div>
+                    <p class="text-dark-500 text-[10px] mt-1.5 text-right">12 000 FCFA avant le seuil</p>
+                </div>
+                <p class="text-dark-500 text-[11px] mt-2">Il y a 5 minutes</p>
+            </div>
+        </div>
+    </div>
+
+    <!-- Notifications List -->
+    <div class="px-5">
+        <p class="text-xs font-semibold text-dark-500 uppercase tracking-wider mb-3">Aujourd'hui</p>
+        <div class="space-y-2 mb-5">
+            <!-- Budget alert -->
+            <div class="glass rounded-2xl p-4 border-l-4 border-amber-400">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">⚠️</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Budget Santé presque épuisé</p>
+                        <p class="text-dark-400 text-xs mt-0.5">Vous avez utilisé 90% de votre budget Santé (45 000 / 50
+                            000 FCFA)</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">Il y a 2 heures</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Expense recorded -->
+            <div class="glass rounded-2xl p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-rose-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">📤</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Dépense enregistrée</p>
+                        <p class="text-dark-400 text-xs mt-0.5">-15 000 FCFA • Marché Mokolo (Alimentation)</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">Il y a 3 heures</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-xs font-semibold text-dark-500 uppercase tracking-wider mb-3">Hier</p>
+        <div class="space-y-2 mb-5">
+            <!-- Income -->
+            <div class="glass rounded-2xl p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-emerald-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">📥</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Entrée enregistrée</p>
+                        <p class="text-dark-400 text-xs mt-0.5">+250 000 FCFA • Salaire (Ravitaillement)</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">Hier à 08:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Budget renewed -->
+            <div class="glass rounded-2xl p-4">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-violet-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">🔄</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Budgets renouvelés</p>
+                        <p class="text-dark-400 text-xs mt-0.5">3 budgets récurrents renouvelés pour Mars 2026</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">Hier à 00:00</p>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Prêt reminder -->
+            <div class="glass rounded-2xl p-4 border-l-4 border-blue-400">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-blue-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">🤲</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Rappel — Prêt en cours</p>
+                        <p class="text-dark-400 text-xs mt-0.5">Paul vous doit 20 000 FCFA depuis le 01/03/2026</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">Hier à 09:00</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+
+        <p class="text-xs font-semibold text-dark-500 uppercase tracking-wider mb-3">Plus ancien</p>
+        <div class="space-y-2">
+            <div class="glass rounded-2xl p-4 opacity-60">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-cyan-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">📊</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Export réussi</p>
+                        <p class="text-dark-400 text-xs mt-0.5">Fichier rapport_fevrier_2026.xlsx généré avec succès</p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">27 Février</p>
+                    </div>
+                </div>
+            </div>
+            <div class="glass rounded-2xl p-4 opacity-60">
+                <div class="flex items-start gap-3">
+                    <div class="w-10 h-10 rounded-xl bg-amber-500/15 flex items-center justify-center flex-shrink-0">
+                        <span class="text-lg">⚠️</span></div>
+                    <div class="flex-1">
+                        <p class="font-semibold text-sm">Budget Transport dépassé</p>
+                        <p class="text-dark-400 text-xs mt-0.5">Vous avez dépassé votre budget Transport de 5 000 FCFA
+                        </p>
+                        <p class="text-dark-500 text-[10px] mt-1.5">25 Février</p>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </div>
+</body>
+
+</html>
