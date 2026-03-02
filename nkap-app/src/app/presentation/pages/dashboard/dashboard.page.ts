@@ -2,15 +2,15 @@ import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
-    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon,
-    IonCard, IonCardContent, IonBadge, IonFab, IonFabButton,
-    IonList, IonItem, IonLabel, IonNote, IonGrid, IonRow, IonCol,
-    IonRefresher, IonRefresherContent,
+  IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon,
+  IonCard, IonCardContent, IonBadge,
+  IonList, IonItem, IonLabel, IonNote, IonGrid, IonRow, IonCol,
+  IonRefresher, IonRefresherContent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import {
-    notificationsOutline, arrowUpOutline, arrowDownOutline,
-    walletOutline, downloadOutline, add, chevronForwardOutline,
+  notificationsOutline, arrowUpOutline, arrowDownOutline,
+  walletOutline, downloadOutline, add, chevronForwardOutline,
 } from 'ionicons/icons';
 import { BalanceStore } from '@presentation/stores/balance.store';
 import { BudgetStore, EnrichedBudget } from '@presentation/stores/budget.store';
@@ -19,16 +19,16 @@ import { GetDashboardUseCase } from '@app/use-cases';
 import { Transaction } from '@domain/entities';
 
 @Component({
-    selector: 'app-dashboard',
-    standalone: true,
-    imports: [
-        CommonModule, RouterLink,
-        IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon,
-        IonCard, IonCardContent, IonBadge, IonFab, IonFabButton,
-        IonList, IonItem, IonLabel, IonNote, IonGrid, IonRow, IonCol,
-        IonRefresher, IonRefresherContent,
-    ],
-    template: `
+  selector: 'app-dashboard',
+  standalone: true,
+  imports: [
+    CommonModule, RouterLink,
+    IonHeader, IonToolbar, IonTitle, IonContent, IonButton, IonIcon,
+    IonCard, IonCardContent, IonBadge,
+    IonList, IonItem, IonLabel, IonNote, IonGrid, IonRow, IonCol,
+    IonRefresher, IonRefresherContent,
+  ],
+  template: `
     <ion-content [fullscreen]="true" class="nkap-content">
       <ion-refresher slot="fixed" (ionRefresh)="refresh($event)">
         <ion-refresher-content></ion-refresher-content>
@@ -149,58 +149,53 @@ import { Transaction } from '@domain/entities';
         </div>
       }
 
-      <!-- FAB -->
-      <ion-fab slot="fixed" vertical="bottom" horizontal="center" class="main-fab">
-        <ion-fab-button color="success" routerLink="/expense/new">
-          <ion-icon name="add"></ion-icon>
-        </ion-fab-button>
-      </ion-fab>
+      <div style="height: 80px;"></div>
     </ion-content>
   `,
-    styleUrl: './dashboard.page.scss',
+  styleUrl: './dashboard.page.scss',
 })
 export class DashboardPage implements OnInit {
-    balanceStore = inject(BalanceStore);
-    budgetStore = inject(BudgetStore);
-    transactionStore = inject(TransactionStore);
-    private getDashboard = inject(GetDashboardUseCase);
+  balanceStore = inject(BalanceStore);
+  budgetStore = inject(BudgetStore);
+  transactionStore = inject(TransactionStore);
+  private getDashboard = inject(GetDashboardUseCase);
 
-    totalIncome = 0;
-    totalExpense = 0;
-    activeBudgets: EnrichedBudget[] = [];
-    recentTransactions: Transaction[] = [];
-    unreadNotifs = 0;
+  totalIncome = 0;
+  totalExpense = 0;
+  activeBudgets: EnrichedBudget[] = [];
+  recentTransactions: Transaction[] = [];
+  unreadNotifs = 0;
 
-    constructor() {
-        addIcons({ notificationsOutline, arrowUpOutline, arrowDownOutline, walletOutline, downloadOutline, add, chevronForwardOutline });
+  constructor() {
+    addIcons({ notificationsOutline, arrowUpOutline, arrowDownOutline, walletOutline, downloadOutline, add, chevronForwardOutline });
+  }
+
+  async ngOnInit() {
+    await this.loadDashboard();
+  }
+
+  async refresh(event: any) {
+    await this.loadDashboard();
+    event.target.complete();
+  }
+
+  private async loadDashboard() {
+    try {
+      const data = await this.getDashboard.execute();
+      if (data.balance) this.balanceStore.setBalance(data.balance);
+      this.totalIncome = data.totalIncome;
+      this.totalExpense = data.totalExpense;
+      this.activeBudgets = data.activeBudgets as EnrichedBudget[];
+      this.recentTransactions = data.recentTransactions;
+    } catch (e) {
+      console.error('Dashboard load error:', e);
     }
+  }
 
-    async ngOnInit() {
-        await this.loadDashboard();
+  getTransactionTypeLabel(tx: Transaction): string {
+    if (tx.direction === 'in') {
+      return tx.type === 'ravitaillement' ? 'Ravitaillement' : 'Emprunt';
     }
-
-    async refresh(event: any) {
-        await this.loadDashboard();
-        event.target.complete();
-    }
-
-    private async loadDashboard() {
-        try {
-            const data = await this.getDashboard.execute();
-            if (data.balance) this.balanceStore.setBalance(data.balance);
-            this.totalIncome = data.totalIncome;
-            this.totalExpense = data.totalExpense;
-            this.activeBudgets = data.activeBudgets as EnrichedBudget[];
-            this.recentTransactions = data.recentTransactions;
-        } catch (e) {
-            console.error('Dashboard load error:', e);
-        }
-    }
-
-    getTransactionTypeLabel(tx: Transaction): string {
-        if (tx.direction === 'in') {
-            return tx.type === 'ravitaillement' ? 'Ravitaillement' : 'Emprunt';
-        }
-        return tx.type === 'depense' ? 'Dépense' : 'Prêt';
-    }
+    return tx.type === 'depense' ? 'Dépense' : 'Prêt';
+  }
 }

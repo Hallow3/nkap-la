@@ -1,13 +1,14 @@
 import { Component } from '@angular/core';
+import { Router } from '@angular/router';
 import { IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { home, time, wallet, settings, add } from 'ionicons/icons';
 
 @Component({
-    selector: 'app-tabs',
-    standalone: true,
-    imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
-    template: `
+  selector: 'app-tabs',
+  standalone: true,
+  imports: [IonTabs, IonTabBar, IonTabButton, IonIcon, IonLabel],
+  template: `
     <ion-tabs>
       <ion-tab-bar slot="bottom" class="nkap-tab-bar">
         <ion-tab-button tab="dashboard">
@@ -20,7 +21,10 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
           <ion-label>Historique</ion-label>
         </ion-tab-button>
 
-        <ion-tab-button disabled class="add-button-placeholder">
+        <ion-tab-button class="fab-tab" (click)="goToExpense($event)">
+          <div class="fab-circle">
+            <ion-icon name="add"></ion-icon>
+          </div>
         </ion-tab-button>
 
         <ion-tab-button tab="budgets">
@@ -35,7 +39,7 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
       </ion-tab-bar>
     </ion-tabs>
   `,
-    styles: [`
+  styles: [`
     .nkap-tab-bar {
       --background: rgba(15, 23, 42, 0.95);
       --border: 1px solid rgba(255, 255, 255, 0.05);
@@ -46,13 +50,35 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
       --color: #64748b;
       --color-selected: #4ade80;
     }
-    .add-button-placeholder {
+    .fab-tab {
+      --color: #fff;
       position: relative;
+    }
+    .fab-circle {
+      width: 52px;
+      height: 52px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #4ade80, #16a34a);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
+      margin-top: -20px;
+      ion-icon {
+        font-size: 28px;
+        color: #fff;
+      }
     }
   `],
 })
 export class TabsLayout {
-    constructor() {
-        addIcons({ home, time, wallet, settings, add });
-    }
+  constructor(private router: Router) {
+    addIcons({ home, time, wallet, settings, add });
+  }
+
+  goToExpense(event: Event) {
+    event.stopPropagation();
+    event.preventDefault();
+    this.router.navigate(['/expense/new']);
+  }
 }

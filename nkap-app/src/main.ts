@@ -17,9 +17,8 @@ function initApp() {
   return async () => {
     try {
       await initializeDatabase();
-      console.log('NKAP Database initialized ✅');
     } catch (error) {
-      console.warn('Database init skipped (browser mode) — SQLite requires Capacitor native runtime.');
+      console.error('[NKAP] App init error:', error);
     }
   };
 }

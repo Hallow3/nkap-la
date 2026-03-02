@@ -1,83 +1,72 @@
-// === SQLite Budget Repository ===
+// === SQLite Budget Repository — Direct SQL ===
 import { Injectable } from '@angular/core';
-import { eq, and, gte, lte, desc } from 'drizzle-orm';
 import { IBudgetRepository } from '@domain/repositories/budget.repository';
 import { Budget, CreateBudgetDTO } from '@domain/entities/budget';
-import { getDb } from '../database/drizzle-client';
-import { budgets } from '../database/schema';
+import { dbQuery, dbRun } from '../database/drizzle-client';
 
 @Injectable({ providedIn: 'root' })
 export class SqliteBudgetRepository implements IBudgetRepository {
 
     async findAll(): Promise<Budget[]> {
-        const db = getDb();
-        const rows = await db.select().from(budgets);
+        const rows = await dbQuery('SELECT * FROM budgets ORDER BY id DESC');
         return rows.map(r => this.toEntity(r));
     }
 
     async findById(id: number): Promise<Budget | null> {
-        const db = getDb();
-        const rows = await db.select().from(budgets).where(eq(budgets.id, id));
-        return rows[0] ? this.toEntity(rows[0]) : null;
+        const rows = await dbQuery('SELECT * FROM budgets WHERE id = ?', [id]);
+        return rows.length > 0 ? this.toEntity(rows[0]) : null;
     }
 
     async findByPeriod(startDate: string, endDate: string): Promise<Budget[]> {
-        const db = getDb();
-        const rows = await db.select().from(budgets).where(
-            and(gte(budgets.periodStart, startDate), lte(budgets.periodEnd, endDate))
+        const rows = await dbQuery(
+            'SELECT * FROM budgets WHERE period_start >= ? AND period_end <= ?',
+            [startDate, endDate]
         );
         return rows.map(r => this.toEntity(r));
     }
 
     async create(dto: CreateBudgetDTO): Promise<Budget> {
-        const db = getDb();
-        await db.insert(budgets).values({
-            categoryId: dto.categoryId,
-            amount: dto.amount,
-            spent: 0,
-            periodStart: dto.periodStart,
-            periodEnd: dto.periodEnd,
-            isRecurring: dto.isRecurring,
-            frequency: dto.frequency ?? null,
-            createdAt: new Date().toISOString(),
-        });
-        // Fetch last inserted
-        const rows = await db.select().from(budgets).orderBy(desc(budgets.id)).limit(1);
+        const now = new Date().toISOString();
+        await dbRun(
+            'INSERT INTO budgets (category_id, amount, spent, period_start, period_end, is_recurring, frequency, created_at) VALUES (?, ?, 0, ?, ?, ?, ?, ?)',
+            [dto.categoryId, dto.amount, dto.periodStart, dto.periodEnd, dto.isRecurring ? 1 : 0, dto.frequency ?? null, now]
+        );
+        const rows = await dbQuery('SELECT * FROM budgets ORDER BY id DESC LIMIT 1');
         return this.toEntity(rows[0]);
     }
 
     async update(id: number, updates: Partial<Budget>): Promise<void> {
-        const db = getDb();
-        const values: Record<string, unknown> = {};
-        if (updates.amount !== undefined) values['amount'] = updates.amount;
-        if (updates.isRecurring !== undefined) values['isRecurring'] = updates.isRecurring;
-        if (updates.frequency !== undefined) values['frequency'] = updates.frequency;
-        if (updates.periodStart !== undefined) values['periodStart'] = updates.periodStart;
-        if (updates.periodEnd !== undefined) values['periodEnd'] = updates.periodEnd;
-        await db.update(budgets).set(values).where(eq(budgets.id, id));
+        const sets: string[] = [];
+        const params: any[] = [];
+        if (updates.amount !== undefined) { sets.push('amount = ?'); params.push(updates.amount); }
+        if (updates.isRecurring !== undefined) { sets.push('is_recurring = ?'); params.push(updates.isRecurring ? 1 : 0); }
+        if (updates.frequency !== undefined) { sets.push('frequency = ?'); params.push(updates.frequency); }
+        if (updates.periodStart !== undefined) { sets.push('period_start = ?'); params.push(updates.periodStart); }
+        if (updates.periodEnd !== undefined) { sets.push('period_end = ?'); params.push(updates.periodEnd); }
+        if (sets.length === 0) return;
+        params.push(id);
+        await dbRun(`UPDATE budgets SET ${sets.join(', ')} WHERE id = ?`, params);
     }
 
     async updateSpent(id: number, spent: number): Promise<void> {
-        const db = getDb();
-        await db.update(budgets).set({ spent }).where(eq(budgets.id, id));
+        await dbRun('UPDATE budgets SET spent = ? WHERE id = ?', [spent, id]);
     }
 
     async delete(id: number): Promise<void> {
-        const db = getDb();
-        await db.delete(budgets).where(eq(budgets.id, id));
+        await dbRun('DELETE FROM budgets WHERE id = ?', [id]);
     }
 
-    private toEntity(row: typeof budgets.$inferSelect): Budget {
+    private toEntity(row: any): Budget {
         return {
             id: row.id,
-            categoryId: row.categoryId,
+            categoryId: row.category_id,
             amount: row.amount,
-            spent: row.spent,
-            periodStart: row.periodStart,
-            periodEnd: row.periodEnd,
-            isRecurring: row.isRecurring,
-            frequency: row.frequency as Budget['frequency'],
-            createdAt: new Date(row.createdAt),
+            spent: row.spent ?? 0,
+            periodStart: row.period_start,
+            periodEnd: row.period_end,
+            isRecurring: !!row.is_recurring,
+            frequency: row.frequency,
+            createdAt: new Date(row.created_at || Date.now()),
         };
     }
 }

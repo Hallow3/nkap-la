@@ -353,9 +353,11 @@
 }
 
 .main-fab {
-    margin-bottom: 60px;
+    bottom: 28px !important;
 
     ion-fab-button {
+        width: 56px;
+        height: 56px;
         --background: linear-gradient(135deg, #4ade80, #16a34a);
         --box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
     }
