@@ -1,21 +1,20 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-    IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
-    IonItem, IonLabel, IonInput, IonBackButton, IonButtons,
-    IonNote, IonCard, IonCardContent,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
+  IonButtons, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { saveOutline, alertCircleOutline } from 'ionicons/icons';
+import { saveOutline, checkmarkCircleOutline } from 'ionicons/icons';
 import { BalanceStore } from '@presentation/stores/balance.store';
 import { InitializeBalanceUseCase } from '@app/use-cases';
 
 @Component({
-    selector: 'app-settings',
-    standalone: true,
-    imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonItem, IonLabel, IonInput, IonBackButton, IonButtons, IonNote, IonCard, IonCardContent],
-    template: `
+  selector: 'app-settings',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonButtons],
+  template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-title style="color: #fff; font-weight: 700;">Configuration</ion-title>
@@ -51,14 +50,22 @@ import { InitializeBalanceUseCase } from '@app/use-cases';
         </div>
       </div>
 
+      <!-- Success message -->
+      @if (saved) {
+        <div class="success-banner">
+          <ion-icon name="checkmark-circle-outline"></ion-icon>
+          <span>Configuration sauvegardée avec succès !</span>
+        </div>
+      }
+
       <div class="form-section">
-        <ion-button expand="block" shape="round" color="success" (click)="save()" class="save-btn">
-          Sauvegarder
+        <ion-button expand="block" shape="round" color="success" (click)="save()" [disabled]="saving" class="save-btn">
+          {{ saving ? 'Sauvegarde...' : 'Sauvegarder' }}
         </ion-button>
       </div>
     </ion-content>
   `,
-    styles: [`
+  styles: [`
     .settings-content { --background: #0f172a; --color: #fff; }
     .settings-icon { text-align: center; font-size: 56px; margin: 24px 0 8px; }
     .settings-desc { text-align: center; color: #94a3b8; font-size: 14px; padding: 0 40px; margin-bottom: 32px; }
@@ -68,7 +75,7 @@ import { InitializeBalanceUseCase } from '@app/use-cases';
     .nkap-input {
       width: 100%; background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.1);
       border-radius: 16px; padding: 16px 80px 16px 20px; font-size: 20px; font-weight: 700;
-      color: #fff; outline: none; transition: all 0.3s;
+      color: #fff; outline: none; transition: all 0.3s; box-sizing: border-box;
       &:focus { border-color: #4ade80; box-shadow: 0 0 0 3px rgba(74,222,128,0.1); }
     }
     .currency { position: absolute; right: 20px; top: 50%; transform: translateY(-50%); color: #64748b; font-weight: 500; }
@@ -80,32 +87,65 @@ import { InitializeBalanceUseCase } from '@app/use-cases';
     .alert-icon { font-size: 24px; }
     .alert-title { font-weight: 600; font-size: 13px; color: #fcd34d; }
     .alert-msg { color: #94a3b8; font-size: 12px; margin-top: 4px; }
+    .success-banner {
+      margin: 0 20px 20px; padding: 14px 16px; border-radius: 14px; display: flex; align-items: center; gap: 10px;
+      background: rgba(34,197,94,0.15); border: 1px solid rgba(34,197,94,0.3); color: #4ade80;
+      font-size: 14px; font-weight: 500;
+      ion-icon { font-size: 20px; }
+    }
     .save-btn { --border-radius: 16px; height: 56px; font-size: 18px; font-weight: 700;
       --background: linear-gradient(135deg, #22c55e, #16a34a);
       --box-shadow: 0 8px 24px rgba(34,197,94,0.3);
     }
   `],
 })
-export class SettingsPage implements OnInit {
-    private balanceStore = inject(BalanceStore);
-    private initBalance = inject(InitializeBalanceUseCase);
+export class SettingsPage {
+  private balanceStore = inject(BalanceStore);
+  private initBalance = inject(InitializeBalanceUseCase);
+  private toastCtrl = inject(ToastController);
 
-    initialAmount = 0;
-    criticalThreshold = 50000;
+  initialAmount = 0;
+  criticalThreshold = 50000;
+  saving = false;
+  saved = false;
 
-    async ngOnInit() {
-        const balance = this.balanceStore.balance();
-        if (balance) {
-            this.initialAmount = balance.currentAmount;
-            this.criticalThreshold = balance.criticalThreshold;
-        }
+  ionViewWillEnter() {
+    const balance = this.balanceStore.balance();
+    if (balance) {
+      this.initialAmount = balance.currentAmount;
+      this.criticalThreshold = balance.criticalThreshold;
     }
+    this.saved = false;
+  }
 
-    async save() {
-        const result = await this.initBalance.execute({
-            initialAmount: this.initialAmount,
-            criticalThreshold: this.criticalThreshold,
-        });
-        this.balanceStore.setBalance(result);
+  async save() {
+    this.saving = true;
+    this.saved = false;
+    try {
+      const result = await this.initBalance.execute({
+        initialAmount: this.initialAmount,
+        criticalThreshold: this.criticalThreshold,
+      });
+      this.balanceStore.setBalance(result);
+      this.saved = true;
+
+      const toast = await this.toastCtrl.create({
+        message: '✅ Configuration sauvegardée !',
+        duration: 2000,
+        position: 'top',
+        color: 'success',
+      });
+      await toast.present();
+    } catch (err) {
+      console.error('[NKAP] Settings save error:', err);
+      const toast = await this.toastCtrl.create({
+        message: '❌ Erreur lors de la sauvegarde',
+        duration: 2000,
+        position: 'top',
+        color: 'danger',
+      });
+      await toast.present();
     }
+    this.saving = false;
+  }
 }

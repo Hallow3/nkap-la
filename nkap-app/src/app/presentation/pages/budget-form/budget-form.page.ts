@@ -1,10 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
-    IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
-    IonBackButton, IonButtons, IonToggle,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
+  IonBackButton, IonButtons, IonToggle, NavController, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline } from 'ionicons/icons';
@@ -13,10 +12,10 @@ import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.re
 import { Category, BudgetFrequency } from '@domain/entities';
 
 @Component({
-    selector: 'app-budget-form',
-    standalone: true,
-    imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonBackButton, IonButtons, IonToggle],
-    template: `
+  selector: 'app-budget-form',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonBackButton, IonButtons, IonToggle],
+  template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-buttons slot="start"><ion-back-button defaultHref="/budgets" style="color: #94a3b8;"></ion-back-button></ion-buttons>
@@ -83,7 +82,7 @@ import { Category, BudgetFrequency } from '@domain/entities';
       </div>
     </ion-content>
   `,
-    styles: [`
+  styles: [`
     .form-content { --background: #0f172a; --color: #fff; }
     .form-section { padding: 0 20px; margin-bottom: 24px; }
     .field-label { display: block; font-size: 11px; font-weight: 600; color: #64748b; letter-spacing: 1px; margin-bottom: 12px; }
@@ -127,45 +126,50 @@ import { Category, BudgetFrequency } from '@domain/entities';
     }
   `],
 })
-export class BudgetFormPage implements OnInit {
-    private manageBudget = inject(ManageBudgetUseCase);
-    private categoryRepo = inject(SqliteCategoryRepository);
-    private router = inject(Router);
+export class BudgetFormPage {
+  private manageBudget = inject(ManageBudgetUseCase);
+  private categoryRepo = inject(SqliteCategoryRepository);
+  private navCtrl = inject(NavController);
+  private toastCtrl = inject(ToastController);
 
-    categories: Category[] = [];
-    selectedCategoryId = 0;
-    amount = 0;
-    periodStart = '';
-    periodEnd = '';
-    isRecurring = false;
-    frequency: BudgetFrequency = 'monthly';
+  categories: Category[] = [];
+  selectedCategoryId = 0;
+  amount = 0;
+  periodStart = '';
+  periodEnd = '';
+  isRecurring = false;
+  frequency: BudgetFrequency = 'monthly';
 
-    constructor() {
-        addIcons({ chevronBackOutline });
-        const now = new Date();
-        this.periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
-        this.periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
-    }
+  constructor() {
+    addIcons({ chevronBackOutline });
+    const now = new Date();
+    this.periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
+    this.periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
+  }
 
-    async ngOnInit() {
-        this.categories = await this.categoryRepo.findAll();
-        if (this.categories.length > 0) this.selectedCategoryId = this.categories[0].id;
-    }
+  async ionViewWillEnter() {
+    this.categories = await this.categoryRepo.findAll();
+    console.log('[NKAP] Budget form categories:', this.categories.length);
+    if (this.categories.length > 0) this.selectedCategoryId = this.categories[0].id;
+  }
 
-    isValid(): boolean {
-        return this.selectedCategoryId > 0 && this.amount > 0 && !!this.periodStart && !!this.periodEnd;
-    }
+  isValid(): boolean {
+    return this.selectedCategoryId > 0 && this.amount > 0 && !!this.periodStart && !!this.periodEnd;
+  }
 
-    async save() {
-        if (!this.isValid()) return;
-        await this.manageBudget.create({
-            categoryId: this.selectedCategoryId,
-            amount: this.amount,
-            periodStart: this.periodStart,
-            periodEnd: this.periodEnd,
-            isRecurring: this.isRecurring,
-            frequency: this.isRecurring ? this.frequency : undefined,
-        });
-        this.router.navigate(['/budgets']);
-    }
+  async save() {
+    if (!this.isValid()) return;
+    console.log('[NKAP] Creating budget:', { categoryId: this.selectedCategoryId, amount: this.amount });
+    await this.manageBudget.create({
+      categoryId: this.selectedCategoryId,
+      amount: this.amount,
+      periodStart: this.periodStart,
+      periodEnd: this.periodEnd,
+      isRecurring: this.isRecurring,
+      frequency: this.isRecurring ? this.frequency : undefined,
+    });
+    const toast = await this.toastCtrl.create({ message: '✅ Budget créé !', duration: 2000, position: 'top', color: 'success' });
+    await toast.present();
+    this.navCtrl.back();
+  }
 }

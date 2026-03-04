@@ -1,9 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
-    IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
-    IonFab, IonFabButton, IonBadge,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
+  IonFab, IonFabButton, IonBadge,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { add } from 'ionicons/icons';
@@ -12,10 +12,10 @@ import { ManageBudgetUseCase } from '@app/use-cases';
 import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.repository';
 
 @Component({
-    selector: 'app-budgets',
-    standalone: true,
-    imports: [CommonModule, RouterLink, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonFab, IonFabButton, IonBadge],
-    template: `
+  selector: 'app-budgets',
+  standalone: true,
+  imports: [CommonModule, RouterLink, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonFab, IonFabButton, IonBadge],
+  template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-title style="color: #fff; font-weight: 700;">Mes Budgets</ion-title>
@@ -84,7 +84,7 @@ import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.re
       </ion-fab>
     </ion-content>
   `,
-    styles: [`
+  styles: [`
     .budgets-content { --background: #0f172a; --color: #fff; }
     .summary-card {
       margin: 16px 20px; padding: 20px; border-radius: 20px;
@@ -118,20 +118,25 @@ import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.re
     .empty-desc { color: #64748b; font-size: 14px; margin-bottom: 24px; }
   `],
 })
-export class BudgetsPage implements OnInit {
-    store = inject(BudgetStore);
-    private manageBudget = inject(ManageBudgetUseCase);
-    private categoryRepo = inject(SqliteCategoryRepository);
+export class BudgetsPage {
+  store = inject(BudgetStore);
+  private manageBudget = inject(ManageBudgetUseCase);
+  private categoryRepo = inject(SqliteCategoryRepository);
 
-    constructor() { addIcons({ add }); }
+  constructor() { addIcons({ add }); }
 
-    async ngOnInit() {
-        this.store.setLoading(true);
-        const [budgets, categories] = await Promise.all([
-            this.manageBudget.getAll(),
-            this.categoryRepo.findAll(),
-        ]);
-        this.store.setBudgets(budgets, categories);
-        this.store.setLoading(false);
+  async ionViewWillEnter() {
+    this.store.setLoading(true);
+    try {
+      const [budgets, categories] = await Promise.all([
+        this.manageBudget.getAll(),
+        this.categoryRepo.findAll(),
+      ]);
+      console.log('[NKAP] Budgets loaded:', budgets.length, 'Categories:', categories.length);
+      this.store.setBudgets(budgets, categories);
+    } catch (err) {
+      console.error('[NKAP] Budget load error:', err);
     }
+    this.store.setLoading(false);
+  }
 }

@@ -40,8 +40,8 @@ export class SqliteTransactionRepository implements ITransactionRepository {
     async createExpense(dto: CreateExpenseDTO): Promise<Expense> {
         const now = dto.createdAt ?? new Date().toISOString();
         await dbRun(
-            'INSERT INTO expenses (type, amount, purpose, budget_id, destination, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
-            [dto.type, dto.amount, dto.purpose, dto.budgetId ?? null, dto.destination ?? null, dto.note ?? null, now]
+            'INSERT INTO expenses (type, amount, purpose, category_id, budget_id, destination, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
+            [dto.type, dto.amount, dto.purpose, dto.categoryId ?? null, dto.budgetId ?? null, dto.destination ?? null, dto.note ?? null, now]
         );
         const rows = await dbQuery('SELECT * FROM expenses ORDER BY id DESC LIMIT 1');
         return this.toExpense(rows[0]);
@@ -121,7 +121,8 @@ export class SqliteTransactionRepository implements ITransactionRepository {
             type: row.type,
             amount: row.amount,
             purpose: row.purpose,
-            budgetId: row.budget_id,
+            categoryId: row.category_id ?? null,
+            budgetId: row.budget_id ?? null,
             destination: row.destination,
             note: row.note,
             createdAt: row.created_at ?? new Date().toISOString(),

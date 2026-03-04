@@ -7,6 +7,7 @@ export interface Expense {
     type: ExpenseType;
     amount: number;
     purpose: string;
+    categoryId: number | null;
     budgetId: number | null;
     destination: string | null;
     note: string | null;
@@ -17,6 +18,7 @@ export interface CreateExpenseDTO {
     type: ExpenseType;
     amount: number;
     purpose: string;
+    categoryId?: number;
     budgetId?: number;
     destination?: string;
     note?: string;

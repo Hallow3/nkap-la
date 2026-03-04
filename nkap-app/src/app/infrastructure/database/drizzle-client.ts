@@ -84,7 +84,7 @@ async function initNative(): Promise<void> {
             `CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, icon TEXT NOT NULL, color TEXT NOT NULL)`,
             `CREATE TABLE IF NOT EXISTS budgets (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER NOT NULL, amount REAL NOT NULL, spent REAL DEFAULT 0, period_start TEXT NOT NULL, period_end TEXT NOT NULL, is_recurring INTEGER DEFAULT 0, frequency TEXT, created_at TEXT DEFAULT '')`,
             `CREATE TABLE IF NOT EXISTS incomes (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount REAL NOT NULL, source TEXT NOT NULL, note TEXT, created_at TEXT DEFAULT '')`,
-            `CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount REAL NOT NULL, purpose TEXT NOT NULL, budget_id INTEGER, destination TEXT, note TEXT, created_at TEXT DEFAULT '')`,
+            `CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount REAL NOT NULL, purpose TEXT NOT NULL, category_id INTEGER, budget_id INTEGER, destination TEXT, note TEXT, created_at TEXT DEFAULT '')`,
         ];
         for (const sql of tables) {
             await nativeDb.execute(sql);

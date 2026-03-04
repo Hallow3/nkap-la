@@ -1,9 +1,9 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-    IonContent, IonHeader, IonToolbar, IonTitle, IonIcon,
-    IonSearchbar, IonRefresher, IonRefresherContent,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonIcon,
+  IonSearchbar, IonRefresher, IonRefresherContent,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { arrowUpOutline, arrowDownOutline, searchOutline } from 'ionicons/icons';
@@ -12,10 +12,10 @@ import { SqliteTransactionRepository } from '@infra/repositories/sqlite-transact
 import { Transaction, TransactionFilter } from '@domain/entities';
 
 @Component({
-    selector: 'app-history',
-    standalone: true,
-    imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonIcon, IonSearchbar, IonRefresher, IonRefresherContent],
-    template: `
+  selector: 'app-history',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonIcon, IonSearchbar, IonRefresher, IonRefresherContent],
+  template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-title style="color: #fff; font-weight: 700;">Historique</ion-title>
@@ -67,7 +67,7 @@ import { Transaction, TransactionFilter } from '@domain/entities';
       <div style="height: 80px;"></div>
     </ion-content>
   `,
-    styles: [`
+  styles: [`
     .history-content { --background: #0f172a; --color: #fff; }
     .search-wrap { padding: 0 20px 8px; }
     .nkap-search {
@@ -105,43 +105,43 @@ import { Transaction, TransactionFilter } from '@domain/entities';
     .empty-desc { color: #64748b; font-size: 14px; }
   `],
 })
-export class HistoryPage implements OnInit {
-    store = inject(TransactionStore);
-    private txRepo = inject(SqliteTransactionRepository);
-    searchText = '';
-    activeFilter: TransactionFilter['type'] = 'all';
-    filters = [
-        { label: 'Tout', value: 'all' as const },
-        { label: 'Entrées', value: 'income' as const },
-        { label: 'Sorties', value: 'expense' as const },
-        { label: 'Prêts', value: 'pret' as const },
-        { label: 'Emprunts', value: 'emprunt' as const },
-    ];
+export class HistoryPage {
+  store = inject(TransactionStore);
+  private txRepo = inject(SqliteTransactionRepository);
+  searchText = '';
+  activeFilter: TransactionFilter['type'] = 'all';
+  filters = [
+    { label: 'Tout', value: 'all' as const },
+    { label: 'Entrées', value: 'income' as const },
+    { label: 'Sorties', value: 'expense' as const },
+    { label: 'Prêts', value: 'pret' as const },
+    { label: 'Emprunts', value: 'emprunt' as const },
+  ];
 
-    constructor() { addIcons({ arrowUpOutline, arrowDownOutline, searchOutline }); }
+  constructor() { addIcons({ arrowUpOutline, arrowDownOutline, searchOutline }); }
 
-    async ngOnInit() { await this.loadData(); }
+  async ionViewWillEnter() { await this.loadData(); }
 
-    async refresh(event: any) { await this.loadData(); event.target.complete(); }
+  async refresh(event: any) { await this.loadData(); event.target.complete(); }
 
-    async setFilter(type: TransactionFilter['type']) {
-        this.activeFilter = type;
-        await this.loadData();
-    }
+  async setFilter(type: TransactionFilter['type']) {
+    this.activeFilter = type;
+    await this.loadData();
+  }
 
-    async onSearch() { await this.loadData(); }
+  async onSearch() { await this.loadData(); }
 
-    private async loadData() {
-        const { incomes, expenses } = await this.txRepo.findFiltered({ type: this.activeFilter, search: this.searchText || undefined });
-        const transactions: Transaction[] = [
-            ...incomes.map(i => ({ direction: 'in' as const, ...i })),
-            ...expenses.map(e => ({ direction: 'out' as const, ...e })),
-        ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
-        this.store.setTransactions(transactions);
-    }
+  private async loadData() {
+    const { incomes, expenses } = await this.txRepo.findFiltered({ type: this.activeFilter, search: this.searchText || undefined });
+    const transactions: Transaction[] = [
+      ...incomes.map(i => ({ direction: 'in' as const, ...i })),
+      ...expenses.map(e => ({ direction: 'out' as const, ...e })),
+    ].sort((a, b) => new Date(b.createdAt).getTime() - new Date(a.createdAt).getTime());
+    this.store.setTransactions(transactions);
+  }
 
-    getTypeLabel(tx: Transaction): string {
-        if (tx.direction === 'in') return tx.type === 'ravitaillement' ? 'Ravitaillement' : 'Emprunt';
-        return tx.type === 'depense' ? 'Dépense' : 'Prêt';
-    }
+  getTypeLabel(tx: Transaction): string {
+    if (tx.direction === 'in') return tx.type === 'ravitaillement' ? 'Ravitaillement' : 'Emprunt';
+    return tx.type === 'depense' ? 'Dépense' : 'Prêt';
+  }
 }

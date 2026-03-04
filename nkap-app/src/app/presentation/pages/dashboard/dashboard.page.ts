@@ -1,4 +1,4 @@
-import { Component, OnInit, inject } from '@angular/core';
+import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -17,6 +17,7 @@ import { BudgetStore, EnrichedBudget } from '@presentation/stores/budget.store';
 import { TransactionStore } from '@presentation/stores/transaction.store';
 import { GetDashboardUseCase } from '@app/use-cases';
 import { Transaction } from '@domain/entities';
+import { NotificationService } from '@infra/services/notification.service';
 
 @Component({
   selector: 'app-dashboard',
@@ -154,11 +155,12 @@ import { Transaction } from '@domain/entities';
   `,
   styleUrl: './dashboard.page.scss',
 })
-export class DashboardPage implements OnInit {
+export class DashboardPage {
   balanceStore = inject(BalanceStore);
   budgetStore = inject(BudgetStore);
   transactionStore = inject(TransactionStore);
   private getDashboard = inject(GetDashboardUseCase);
+  private notifService = inject(NotificationService);
 
   totalIncome = 0;
   totalExpense = 0;
@@ -170,7 +172,8 @@ export class DashboardPage implements OnInit {
     addIcons({ notificationsOutline, arrowUpOutline, arrowDownOutline, walletOutline, downloadOutline, add, chevronForwardOutline });
   }
 
-  async ngOnInit() {
+  async ionViewWillEnter() {
+    this.unreadNotifs = this.notifService.getUnreadCount();
     await this.loadDashboard();
   }
 

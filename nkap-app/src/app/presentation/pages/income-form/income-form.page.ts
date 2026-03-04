@@ -1,10 +1,9 @@
 import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
-import { Router } from '@angular/router';
 import {
-    IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
-    IonBackButton, IonButtons, IonTextarea,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
+  IonBackButton, IonButtons, IonTextarea, NavController, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline } from 'ionicons/icons';
@@ -12,10 +11,10 @@ import { AddIncomeUseCase } from '@app/use-cases';
 import { IncomeType } from '@domain/entities';
 
 @Component({
-    selector: 'app-income-form',
-    standalone: true,
-    imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonBackButton, IonButtons, IonTextarea],
-    template: `
+  selector: 'app-income-form',
+  standalone: true,
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonBackButton, IonButtons, IonTextarea],
+  template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-buttons slot="start"><ion-back-button defaultHref="/dashboard" style="color: #94a3b8;"></ion-back-button></ion-buttons>
@@ -68,7 +67,7 @@ import { IncomeType } from '@domain/entities';
       </div>
     </ion-content>
   `,
-    styles: [`
+  styles: [`
     .form-content { --background: #0f172a; --color: #fff; }
     .amount-display {
       margin: 8px 20px 24px; padding: 32px; border-radius: 24px; text-align: center;
@@ -104,21 +103,24 @@ import { IncomeType } from '@domain/entities';
   `],
 })
 export class IncomeFormPage {
-    private addIncome = inject(AddIncomeUseCase);
-    private router = inject(Router);
+  private addIncome = inject(AddIncomeUseCase);
+  private navCtrl = inject(NavController);
+  private toastCtrl = inject(ToastController);
 
-    type: IncomeType = 'ravitaillement';
-    amount = 0;
-    source = '';
-    note = '';
+  type: IncomeType = 'ravitaillement';
+  amount = 0;
+  source = '';
+  note = '';
 
-    constructor() { addIcons({ chevronBackOutline }); }
+  constructor() { addIcons({ chevronBackOutline }); }
 
-    isValid(): boolean { return this.amount > 0 && this.source.length > 0; }
+  isValid(): boolean { return this.amount > 0 && this.source.length > 0; }
 
-    async save() {
-        if (!this.isValid()) return;
-        await this.addIncome.execute({ type: this.type, amount: this.amount, source: this.source, note: this.note || undefined });
-        this.router.navigate(['/dashboard']);
-    }
+  async save() {
+    if (!this.isValid()) return;
+    await this.addIncome.execute({ type: this.type, amount: this.amount, source: this.source, note: this.note || undefined });
+    const toast = await this.toastCtrl.create({ message: '✅ Entrée enregistrée !', duration: 2000, position: 'top', color: 'success' });
+    await toast.present();
+    this.navCtrl.back();
+  }
 }
