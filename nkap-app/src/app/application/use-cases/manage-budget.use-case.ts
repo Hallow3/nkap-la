@@ -1,15 +1,20 @@
 // === Use Case: Manage Budget ===
-import { Injectable } from '@angular/core';
+import { Injectable, inject } from '@angular/core';
 import { SqliteBudgetRepository } from '@infra/repositories/sqlite-budget.repository';
+import { AppRefreshService } from '@infra/services/app-refresh.service';
 import { CreateBudgetDTO, Budget } from '@domain/entities';
 
 @Injectable({ providedIn: 'root' })
 export class ManageBudgetUseCase {
+    private refreshService = inject(AppRefreshService);
 
     constructor(private budgetRepo: SqliteBudgetRepository) { }
 
     async create(dto: CreateBudgetDTO): Promise<Budget> {
-        return await this.budgetRepo.create(dto);
+        const budget = await this.budgetRepo.create(dto);
+        console.log('[NKAP] ManageBudget: created budget id=', budget.id);
+        this.refreshService.triggerRefresh();
+        return budget;
     }
 
     async getAll(): Promise<Budget[]> {
@@ -22,9 +27,12 @@ export class ManageBudgetUseCase {
 
     async update(id: number, updates: Partial<Budget>): Promise<void> {
         await this.budgetRepo.update(id, updates);
+        this.refreshService.triggerRefresh();
     }
 
     async delete(id: number): Promise<void> {
         await this.budgetRepo.delete(id);
+        console.log('[NKAP] ManageBudget: deleted budget id=', id);
+        this.refreshService.triggerRefresh();
     }
 }

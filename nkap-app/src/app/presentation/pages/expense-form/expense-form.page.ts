@@ -7,7 +7,8 @@ import {
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline, chevronDownOutline, addCircleOutline } from 'ionicons/icons';
-import { AddExpenseUseCase, ManageBudgetUseCase } from '@app/use-cases';
+import { AddExpenseUseCase, ManageBudgetUseCase, UpdateTransactionUseCase } from '@app/use-cases';
+import { Router } from '@angular/router';
 import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.repository';
 import { ExpenseType, Budget, Category } from '@domain/entities';
 
@@ -19,7 +20,7 @@ import { ExpenseType, Budget, Category } from '@domain/entities';
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-buttons slot="start"><ion-back-button defaultHref="/dashboard" style="color: #94a3b8;"></ion-back-button></ion-buttons>
-        <ion-title style="color: #fff; font-weight: 700;">Nouvelle Sortie</ion-title>
+        <ion-title style="color: #fff; font-weight: 700;" [innerText]="isEditMode ? 'Modifier la Sortie' : 'Nouvelle Sortie'"></ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content [fullscreen]="true" class="form-content">
@@ -60,57 +61,33 @@ import { ExpenseType, Budget, Category } from '@domain/entities';
         <input type="text" [(ngModel)]="purpose" class="nkap-input full" placeholder="À quoi sert cette sortie ?">
       </div>
 
-      <!-- Catégorie -->
+      <!-- Budget concerné -->
       <div class="form-section">
-        <label class="field-label">CATÉGORIE</label>
-        <div class="cat-grid">
-          @for (cat of categories; track cat.id) {
-            <button class="cat-chip" [class.active]="selectedCategoryId === cat.id" (click)="selectedCategoryId = cat.id">
-              <span>{{ cat.icon }}</span>{{ cat.name }}
+        <label class="field-label">BUDGET CONCERNÉ</label>
+        <div class="budget-select">
+          @for (b of budgets; track b.id) {
+            <button class="budget-option" [class.active]="selectedBudgetId === b.id" (click)="selectedBudgetId = b.id">
+              <span class="bo-icon" [style.background]="getCategoryColor(b.categoryId) + '20'">{{ getCategoryIcon(b.categoryId) }}</span>
+              <div class="bo-details">
+                <p class="bo-name">{{ getCategoryName(b.categoryId) }}</p>
+                <div class="bo-progress-wrap">
+                  <div class="bo-progress-bar">
+                    <div class="bo-progress-fill" [style.width.%]="(b.spent/b.amount)*100" [style.background]="getCategoryColor(b.categoryId)"></div>
+                  </div>
+                  <p class="bo-info">{{ b.spent | number:'1.0-0' }} / {{ b.amount | number:'1.0-0' }} FCFA</p>
+                </div>
+              </div>
             </button>
           }
-          <button class="cat-chip add-cat" (click)="showAddCategory = true">
-            <ion-icon name="add-circle-outline"></ion-icon> Autre
+          <button class="budget-option" [class.active]="selectedBudgetId === 0" (click)="selectedBudgetId = 0">
+            <span class="bo-icon no-budget">🚫</span>
+            <div class="bo-details">
+              <p class="bo-name">Hors budget</p>
+              <p class="bo-info">Ne sera lié à aucun budget spécifique</p>
+            </div>
           </button>
         </div>
       </div>
-
-      <!-- Nouvelle catégorie (inline) -->
-      @if (showAddCategory) {
-        <div class="form-section new-cat-section">
-          <label class="field-label">NOUVELLE CATÉGORIE</label>
-          <div class="new-cat-row">
-            <input type="text" [(ngModel)]="newCatName" class="nkap-input full" placeholder="Nom de la catégorie">
-            <button class="create-cat-btn" (click)="createCategory()" [disabled]="!newCatName.trim()">Créer</button>
-          </div>
-          <div class="emoji-row">
-            @for (e of emojiChoices; track e) {
-              <button class="emoji-btn" [class.active]="newCatIcon === e" (click)="newCatIcon = e">{{ e }}</button>
-            }
-          </div>
-        </div>
-      }
-
-      <!-- Budget concerné -->
-      @if (budgets.length > 0) {
-        <div class="form-section">
-          <label class="field-label">BUDGET CONCERNÉ</label>
-          <div class="budget-select">
-            @for (b of budgets; track b.id) {
-              <button class="budget-option" [class.active]="selectedBudgetId === b.id" (click)="selectedBudgetId = b.id">
-                <span>{{ getCategoryIcon(b.categoryId) }}</span>
-                <div>
-                  <p class="bo-name">{{ getCategoryName(b.categoryId) }}</p>
-                  <p class="bo-info">{{ b.spent | number:'1.0-0' }} / {{ b.amount | number:'1.0-0' }} FCFA</p>
-                </div>
-              </button>
-            }
-            <button class="budget-option" [class.active]="selectedBudgetId === 0" (click)="selectedBudgetId = 0">
-              <span>—</span><div><p class="bo-name">Aucun budget</p></div>
-            </button>
-          </div>
-        </div>
-      }
 
       <!-- Destination -->
       <div class="form-section">
@@ -118,8 +95,16 @@ import { ExpenseType, Budget, Category } from '@domain/entities';
         <input type="text" [(ngModel)]="destination" class="nkap-input full" placeholder="Où va cet argent ?">
       </div>
 
+      <div class="form-section">
+        <label class="field-label">DATE</label>
+        <div class="input-wrap">
+          <input type="date" [(ngModel)]="date" class="nkap-input full">
+        </div>
+      </div>
+
       <div class="form-actions">
-        <ion-button expand="block" shape="round" color="danger" (click)="save()" [disabled]="!isValid()" class="save-btn">✓ Enregistrer la sortie</ion-button>
+        <ion-button expand="block" shape="round" color="danger" (click)="save()" [disabled]="!isValid()" class="save-btn" [innerText]="isEditMode ? '✓ Mettre à jour' : '✓ Enregistrer la sortie'">
+        </ion-button>
       </div>
     </ion-content>
   `,
@@ -180,14 +165,23 @@ import { ExpenseType, Budget, Category } from '@domain/entities';
       &.active { background: rgba(244,63,94,0.15); border-color: rgba(244,63,94,0.4); }
     }
 
-    .budget-select { display: flex; flex-direction: column; gap: 8px; }
+    .budget-select { display: flex; flex-direction: column; gap: 10px; }
     .budget-option {
-      display: flex; align-items: center; gap: 12px; padding: 12px 16px; border-radius: 14px; cursor: pointer;
+      display: flex; align-items: center; gap: 16px; padding: 16px; border-radius: 18px; cursor: pointer;
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); text-align: left;
+      transition: all 0.2s;
       &.active { border-color: rgba(74,222,128,0.4); background: rgba(74,222,128,0.08); }
-      span { font-size: 20px; }
-      .bo-name { font-weight: 600; font-size: 13px; color: #fff; }
-      .bo-info { font-size: 11px; color: #64748b; }
+      .bo-icon {
+        width: 48px; height: 48px; border-radius: 14px; display: flex; align-items: center; justify-content: center;
+        font-size: 24px;
+        &.no-budget { background: rgba(255,255,255,0.05); color: #64748b; }
+      }
+      .bo-details { flex: 1; }
+      .bo-name { font-weight: 700; font-size: 14px; color: #fff; margin-bottom: 4px; }
+      .bo-progress-wrap { display: flex; align-items: center; gap: 12px; }
+      .bo-progress-bar { flex: 1; height: 6px; background: rgba(255,255,255,0.1); border-radius: 3px; overflow: hidden; }
+      .bo-progress-fill { height: 100%; border-radius: 3px; }
+      .bo-info { font-size: 11px; color: #64748b; min-width: 80px; text-align: right; }
     }
     .form-actions { padding: 0 20px 32px; margin-top: 32px; }
     .save-btn { --border-radius: 16px; height: 56px; font-size: 18px; font-weight: 700;
@@ -197,60 +191,75 @@ import { ExpenseType, Budget, Category } from '@domain/entities';
 })
 export class ExpenseFormPage {
   private addExpense = inject(AddExpenseUseCase);
+  private updateTx = inject(UpdateTransactionUseCase);
   private manageBudget = inject(ManageBudgetUseCase);
   private categoryRepo = inject(SqliteCategoryRepository);
   private navCtrl = inject(NavController);
+  private router = inject(Router);
   private toastCtrl = inject(ToastController);
 
   type: ExpenseType = 'depense';
   amount = 0;
   purpose = '';
-  selectedCategoryId = 0;
   selectedBudgetId = 0;
   destination = '';
   budgets: Budget[] = [];
   categories: Category[] = [];
-
-  // New category
-  showAddCategory = false;
-  newCatName = '';
-  newCatIcon = '📌';
-  emojiChoices = ['🍽', '🚌', '🏥', '🎮', '📱', '🏠', '📚', '👔', '⚽', '🎵', '🛒', '💊', '✈️', '🎁', '📌'];
+  date = new Date().toISOString().split('T')[0];
+  isEditMode = false;
+  editingTransaction?: any;
 
   constructor() { addIcons({ chevronBackOutline, chevronDownOutline, addCircleOutline }); }
 
   async ionViewWillEnter() {
+    const state = this.router.getCurrentNavigation()?.extras.state;
+    if (state?.['transaction']) {
+      this.isEditMode = true;
+      this.editingTransaction = state['transaction'];
+      this.type = this.editingTransaction.type;
+      this.amount = this.editingTransaction.amount;
+      this.purpose = this.editingTransaction.purpose;
+      this.selectedBudgetId = this.editingTransaction.budgetId || 0;
+      this.destination = this.editingTransaction.destination || '';
+      this.date = new Date(this.editingTransaction.createdAt).toISOString().split('T')[0];
+    }
+
     [this.budgets, this.categories] = await Promise.all([
       this.manageBudget.getAll(),
       this.categoryRepo.findAll(),
     ]);
   }
 
+  getCategoryColor(id: number): string { return this.categories.find(c => c.id === id)?.color ?? '#94a3b8'; }
   getCategoryName(id: number): string { return this.categories.find(c => c.id === id)?.name ?? 'Inconnu'; }
   getCategoryIcon(id: number): string { return this.categories.find(c => c.id === id)?.icon ?? '📌'; }
   isValid(): boolean { return this.amount > 0 && this.purpose.length > 0; }
 
-  async createCategory() {
-    if (!this.newCatName.trim()) return;
-    const colors = ['#f97316', '#06b6d4', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#6366f1'];
-    const color = colors[this.categories.length % colors.length];
-    const newCat = await this.categoryRepo.create({ name: this.newCatName.trim(), icon: this.newCatIcon, color });
-    this.categories = [...this.categories, newCat];
-    this.selectedCategoryId = newCat.id;
-    this.showAddCategory = false;
-    this.newCatName = '';
-  }
-
   async save() {
     if (!this.isValid()) return;
-    await this.addExpense.execute({
-      type: this.type, amount: this.amount, purpose: this.purpose,
-      categoryId: this.selectedCategoryId || undefined,
-      budgetId: this.selectedBudgetId || undefined,
-      destination: this.destination || undefined,
-    });
-    const toast = await this.toastCtrl.create({ message: '✅ Sortie enregistrée !', duration: 2000, position: 'top', color: 'success' });
-    await toast.present();
+
+    if (this.isEditMode && this.editingTransaction) {
+      await this.updateTx.execute(this.editingTransaction, {
+        type: this.type,
+        amount: this.amount,
+        purpose: this.purpose,
+        budgetId: this.selectedBudgetId || null,
+        destination: this.destination || null,
+      } as any);
+      const toast = await this.toastCtrl.create({ message: '✅ Sortie mise à jour !', duration: 2000, position: 'top', color: 'success' });
+      await toast.present();
+    } else {
+      await this.addExpense.execute({
+        type: this.type,
+        amount: this.amount,
+        purpose: this.purpose,
+        budgetId: this.selectedBudgetId || undefined,
+        destination: this.destination || undefined,
+        createdAt: new Date(this.date).toISOString()
+      });
+      const toast = await this.toastCtrl.create({ message: '✅ Sortie enregistrée !', duration: 2000, position: 'top', color: 'success' });
+      await toast.present();
+    }
     this.navCtrl.back();
   }
 }

@@ -51,6 +51,16 @@ export class BudgetStore {
         this._categories.set(categories);
     }
 
+    updateBudgetSpent(budgetId: number, spent: number): void {
+        this._budgets.update(current => current.map(b => {
+            if (b.id === budgetId) {
+                const updated = { ...b, spent };
+                return { ...updated, progress: getBudgetProgress(updated) };
+            }
+            return b;
+        }));
+    }
+
     setLoading(loading: boolean): void {
         this._loading.set(loading);
     }

@@ -13,7 +13,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
 
     async findAllIncomes(): Promise<Income[]> {
         const rows = await dbQuery('SELECT * FROM incomes ORDER BY created_at DESC');
-        return rows.map(r => this.toIncome(r));
+        return rows.map((r: any) => this.toIncome(r));
     }
 
     async createIncome(dto: CreateIncomeDTO): Promise<Income> {
@@ -26,6 +26,13 @@ export class SqliteTransactionRepository implements ITransactionRepository {
         return this.toIncome(rows[0]);
     }
 
+    async updateIncome(income: Income): Promise<void> {
+        await dbRun(
+            'UPDATE incomes SET type = ?, amount = ?, source = ?, note = ? WHERE id = ?',
+            [income.type, income.amount, income.source, income.note ?? null, income.id]
+        );
+    }
+
     async deleteIncome(id: number): Promise<void> {
         await dbRun('DELETE FROM incomes WHERE id = ?', [id]);
     }
@@ -34,17 +41,24 @@ export class SqliteTransactionRepository implements ITransactionRepository {
 
     async findAllExpenses(): Promise<Expense[]> {
         const rows = await dbQuery('SELECT * FROM expenses ORDER BY created_at DESC');
-        return rows.map(r => this.toExpense(r));
+        return rows.map((r: any) => this.toExpense(r));
     }
 
     async createExpense(dto: CreateExpenseDTO): Promise<Expense> {
         const now = dto.createdAt ?? new Date().toISOString();
         await dbRun(
-            'INSERT INTO expenses (type, amount, purpose, category_id, budget_id, destination, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?, ?)',
-            [dto.type, dto.amount, dto.purpose, dto.categoryId ?? null, dto.budgetId ?? null, dto.destination ?? null, dto.note ?? null, now]
+            'INSERT INTO expenses (type, amount, purpose, budget_id, destination, note, created_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+            [dto.type, dto.amount, dto.purpose, dto.budgetId ?? null, dto.destination ?? null, dto.note ?? null, now]
         );
         const rows = await dbQuery('SELECT * FROM expenses ORDER BY id DESC LIMIT 1');
         return this.toExpense(rows[0]);
+    }
+
+    async updateExpense(expense: Expense): Promise<void> {
+        await dbRun(
+            'UPDATE expenses SET type = ?, amount = ?, purpose = ?, budget_id = ?, destination = ?, note = ? WHERE id = ?',
+            [expense.type, expense.amount, expense.purpose, expense.budgetId ?? null, expense.destination ?? null, expense.note ?? null, expense.id]
+        );
     }
 
     async deleteExpense(id: number): Promise<void> {
@@ -63,8 +77,8 @@ export class SqliteTransactionRepository implements ITransactionRepository {
             [startDate, endDate]
         );
         return {
-            incomes: incomeRows.map(r => this.toIncome(r)),
-            expenses: expenseRows.map(r => this.toExpense(r)),
+            incomes: incomeRows.map((r: any) => this.toIncome(r)),
+            expenses: expenseRows.map((r: any) => this.toExpense(r)),
         };
     }
 
@@ -84,7 +98,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
             if (filter.search) { sql += ' AND (source LIKE ? OR note LIKE ?)'; params.push(`%${filter.search}%`, `%${filter.search}%`); }
             sql += ' ORDER BY created_at DESC';
             const rows = await dbQuery(sql, params);
-            incomes = rows.map(r => this.toIncome(r));
+            incomes = rows.map((r: any) => this.toIncome(r));
         }
 
         if (shouldIncludeExpenses) {
@@ -96,7 +110,7 @@ export class SqliteTransactionRepository implements ITransactionRepository {
             if (filter.search) { sql += ' AND (purpose LIKE ? OR destination LIKE ?)'; params.push(`%${filter.search}%`, `%${filter.search}%`); }
             sql += ' ORDER BY created_at DESC';
             const rows = await dbQuery(sql, params);
-            expenses = rows.map(r => this.toExpense(r));
+            expenses = rows.map((r: any) => this.toExpense(r));
         }
 
         return { incomes, expenses };
@@ -121,7 +135,6 @@ export class SqliteTransactionRepository implements ITransactionRepository {
             type: row.type,
             amount: row.amount,
             purpose: row.purpose,
-            categoryId: row.category_id ?? null,
             budgetId: row.budget_id ?? null,
             destination: row.destination,
             note: row.note,

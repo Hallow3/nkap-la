@@ -1,8 +1,10 @@
 import { Routes } from '@angular/router';
+import { onboardingGuard } from './presentation/guards/onboarding.guard';
 
 export const routes: Routes = [
   {
     path: '',
+    canActivate: [onboardingGuard],
     loadComponent: () => import('./presentation/layout/tabs.layout').then(m => m.TabsLayout),
     children: [
       {
@@ -47,5 +49,9 @@ export const routes: Routes = [
   {
     path: 'notifications',
     loadComponent: () => import('./presentation/pages/notifications/notifications.page').then(m => m.NotificationsPage),
+  },
+  {
+    path: 'onboarding',
+    loadComponent: () => import('./presentation/pages/onboarding/onboarding.page').then(m => m.OnboardingPage),
   },
 ];

@@ -49,6 +49,14 @@ export class TransactionStore {
         this._transactions.set(transactions);
     }
 
+    addTransaction(tx: Transaction): void {
+        this._transactions.update(current => [tx, ...current]);
+    }
+
+    removeTransaction(id: number): void {
+        this._transactions.update(current => current.filter(t => t.id !== id));
+    }
+
     setFilter(filter: TransactionFilter): void {
         this._filter.set(filter);
     }

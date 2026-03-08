@@ -15,18 +15,16 @@ export class SqliteBalanceRepository implements IBalanceRepository {
 
     async initialize(dto: CreateBalanceDTO): Promise<Balance> {
         const now = new Date().toISOString();
-        // Check if already exists
         const existing = await this.get();
         if (existing) {
-            // Update existing
             await dbRun(
-                'UPDATE settings SET initial_amount = ?, current_amount = ?, critical_threshold = ?, updated_at = ? WHERE id = ?',
-                [dto.initialAmount, dto.initialAmount, dto.criticalThreshold, now, existing.id]
+                'UPDATE settings SET initial_amount = ?, current_amount = ?, critical_threshold = ?, user_name = ?, updated_at = ? WHERE id = ?',
+                [dto.initialAmount, dto.initialAmount, dto.criticalThreshold, dto.userName ?? '', now, existing.id]
             );
         } else {
             await dbRun(
-                'INSERT INTO settings (initial_amount, current_amount, critical_threshold, currency, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?)',
-                [dto.initialAmount, dto.initialAmount, dto.criticalThreshold, dto.currency ?? 'XAF', now, now]
+                'INSERT INTO settings (initial_amount, current_amount, critical_threshold, user_name, currency, created_at, updated_at) VALUES (?, ?, ?, ?, ?, ?, ?)',
+                [dto.initialAmount, dto.initialAmount, dto.criticalThreshold, dto.userName ?? '', dto.currency ?? 'XAF', now, now]
             );
         }
         return (await this.get())!;
@@ -50,9 +48,28 @@ export class SqliteBalanceRepository implements IBalanceRepository {
         );
     }
 
+    async updateUserName(name: string): Promise<void> {
+        const balance = await this.get();
+        if (!balance) throw new Error('Balance not initialized');
+        await dbRun(
+            'UPDATE settings SET user_name = ?, updated_at = ? WHERE id = ?',
+            [name, new Date().toISOString(), balance.id]
+        );
+    }
+
+    async updateCurrency(currency: string): Promise<void> {
+        const balance = await this.get();
+        if (!balance) throw new Error('Balance not initialized');
+        await dbRun(
+            'UPDATE settings SET currency = ?, updated_at = ? WHERE id = ?',
+            [currency, new Date().toISOString(), balance.id]
+        );
+    }
+
     private toEntity(row: any): Balance {
         return {
             id: row.id,
+            userName: row.user_name || null,
             initialAmount: row.initial_amount,
             currentAmount: row.current_amount,
             criticalThreshold: row.critical_threshold,

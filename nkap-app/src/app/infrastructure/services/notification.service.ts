@@ -66,11 +66,24 @@ export class NotificationService {
     async notifyTransactionRecorded(type: 'income' | 'expense', amount: number, label: string): Promise<void> {
         const icon = type === 'income' ? '📥' : '📤';
         const sign = type === 'income' ? '+' : '-';
-        this.addNotification(
+        const notif = this.addNotification(
             'info',
             `${icon} ${type === 'income' ? 'Entrée' : 'Sortie'} enregistrée`,
             `${sign}${amount.toLocaleString('fr-FR')} FCFA • ${label}`
         );
+
+        try {
+            await LocalNotifications.schedule({
+                notifications: [{
+                    title: notif.title,
+                    body: notif.message,
+                    id: notif.id,
+                    schedule: { at: new Date(Date.now() + 500) },
+                }]
+            });
+        } catch (err) {
+            console.warn('[NKAP] Could not schedule transaction notification:', err);
+        }
     }
 
     getAll(): NkapNotification[] {
@@ -90,6 +103,14 @@ export class NotificationService {
 
     markAllAsRead(): void {
         this.notifications.forEach(n => n.isRead = true);
+    }
+
+    deleteNotification(id: number): void {
+        this.notifications = this.notifications.filter(n => n.id !== id);
+    }
+
+    clearAll(): void {
+        this.notifications = [];
     }
 
     private addNotification(type: NkapNotification['type'], title: string, message: string): NkapNotification {

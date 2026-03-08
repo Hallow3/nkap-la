@@ -2,23 +2,24 @@ import { Component, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
 import {
-  IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon,
+  IonContent, IonHeader, IonToolbar, IonTitle, IonButton,
   IonBackButton, IonButtons, IonTextarea, NavController, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
 import { chevronBackOutline } from 'ionicons/icons';
-import { AddIncomeUseCase } from '@app/use-cases';
+import { AddIncomeUseCase, UpdateTransactionUseCase } from '@app/use-cases';
+import { Router } from '@angular/router';
 import { IncomeType } from '@domain/entities';
 
 @Component({
   selector: 'app-income-form',
   standalone: true,
-  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonIcon, IonBackButton, IonButtons, IonTextarea],
+  imports: [CommonModule, FormsModule, IonContent, IonHeader, IonToolbar, IonTitle, IonButton, IonBackButton, IonButtons],
   template: `
     <ion-header class="ion-no-border">
       <ion-toolbar color="none" style="--background: transparent;">
         <ion-buttons slot="start"><ion-back-button defaultHref="/dashboard" style="color: #94a3b8;"></ion-back-button></ion-buttons>
-        <ion-title style="color: #fff; font-weight: 700;">Nouvelle Entrée</ion-title>
+        <ion-title style="color: #fff; font-weight: 700;" [innerText]="isEditMode ? 'Modifier l\\'Entrée' : 'Nouvelle Entrée'"></ion-title>
       </ion-toolbar>
     </ion-header>
     <ion-content [fullscreen]="true" class="form-content">
@@ -58,12 +59,20 @@ import { IncomeType } from '@domain/entities';
       </div>
 
       <div class="form-section">
+        <label class="field-label">DATE</label>
+        <div class="input-wrap">
+          <input type="date" [(ngModel)]="date" class="nkap-input full">
+        </div>
+      </div>
+
+      <div class="form-section">
         <label class="field-label">NOTE <span class="optional">(optionnel)</span></label>
         <textarea [(ngModel)]="note" class="nkap-input full textarea" placeholder="Ajouter une note..."></textarea>
       </div>
 
       <div class="form-actions">
-        <ion-button expand="block" shape="round" color="success" (click)="save()" [disabled]="!isValid()" class="save-btn">✓ Enregistrer l'entrée</ion-button>
+        <ion-button expand="block" shape="round" color="success" (click)="save()" [disabled]="!isValid()" class="save-btn" [innerText]="isEditMode ? '✓ Mettre à jour' : '✓ Enregistrer l\\'entrée'">
+        </ion-button>
       </div>
     </ion-content>
   `,
@@ -104,23 +113,59 @@ import { IncomeType } from '@domain/entities';
 })
 export class IncomeFormPage {
   private addIncome = inject(AddIncomeUseCase);
+  private updateTx = inject(UpdateTransactionUseCase);
   private navCtrl = inject(NavController);
+  private router = inject(Router);
   private toastCtrl = inject(ToastController);
 
   type: IncomeType = 'ravitaillement';
   amount = 0;
   source = '';
   note = '';
+  date = new Date().toISOString().split('T')[0];
+  isEditMode = false;
+  editingTransaction?: any;
 
   constructor() { addIcons({ chevronBackOutline }); }
+
+  ionViewWillEnter() {
+    const state = this.router.getCurrentNavigation()?.extras.state;
+    if (state?.['transaction']) {
+      this.isEditMode = true;
+      this.editingTransaction = state['transaction'];
+      this.type = this.editingTransaction.type;
+      this.amount = this.editingTransaction.amount;
+      this.source = this.editingTransaction.source;
+      this.note = this.editingTransaction.note || '';
+      this.date = new Date(this.editingTransaction.createdAt).toISOString().split('T')[0];
+    }
+  }
 
   isValid(): boolean { return this.amount > 0 && this.source.length > 0; }
 
   async save() {
     if (!this.isValid()) return;
-    await this.addIncome.execute({ type: this.type, amount: this.amount, source: this.source, note: this.note || undefined });
-    const toast = await this.toastCtrl.create({ message: '✅ Entrée enregistrée !', duration: 2000, position: 'top', color: 'success' });
-    await toast.present();
+
+    if (this.isEditMode && this.editingTransaction) {
+      await this.updateTx.execute(this.editingTransaction, {
+        type: this.type,
+        amount: this.amount,
+        source: this.source,
+        note: this.note || undefined,
+      } as any);
+      const toast = await this.toastCtrl.create({ message: '✅ Entrée mise à jour !', duration: 2000, position: 'top', color: 'success' });
+      await toast.present();
+    } else {
+      await this.addIncome.execute({
+        type: this.type,
+        amount: this.amount,
+        source: this.source,
+        note: this.note || undefined,
+        createdAt: new Date(this.date).toISOString()
+      });
+      const toast = await this.toastCtrl.create({ message: '✅ Entrée enregistrée !', duration: 2000, position: 'top', color: 'success' });
+      await toast.present();
+    }
     this.navCtrl.back();
   }
 }

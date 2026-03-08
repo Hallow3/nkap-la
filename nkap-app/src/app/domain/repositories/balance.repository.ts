@@ -6,4 +6,6 @@ export interface IBalanceRepository {
     initialize(dto: CreateBalanceDTO): Promise<Balance>;
     updateCurrentAmount(amount: number): Promise<void>;
     updateThreshold(threshold: number): Promise<void>;
+    updateUserName(name: string): Promise<void>;
+    updateCurrency(currency: string): Promise<void>;
 }

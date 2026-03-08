@@ -10,7 +10,7 @@ const DB_NAME = 'nkap_db';
 
 let nativeDb: SQLiteDBConnection | null = null;
 let isInitialized = false;
-const sqlite = new SQLiteConnection(CapacitorSQLite);
+let sqlite: SQLiteConnection | null = null;
 
 // =========================================================================
 //  PUBLIC API
@@ -66,50 +66,91 @@ export async function initializeDatabase(): Promise<void> {
 // =========================================================================
 async function initNative(): Promise<void> {
     try {
+        if (!sqlite) sqlite = new SQLiteConnection(CapacitorSQLite);
+
+        console.log('[NKAP] Checking consistency...');
         const retCC = await sqlite.checkConnectionsConsistency();
-        const isConn = (await sqlite.isConnection(DB_NAME, false)).result;
+        const isConnResult = await sqlite.isConnection(DB_NAME, false);
+        const isConn = isConnResult.result;
+
+        console.log(`[NKAP] Consistency: ${retCC.result}, Connection exists: ${isConn}`);
 
         if (retCC.result && isConn) {
             nativeDb = await sqlite.retrieveConnection(DB_NAME, false);
+            console.log('[NKAP] Connection retrieved');
         } else {
+            // Close existing to be safe if it's inconsistent
+            if (isConn) {
+                try {
+                    const conn = await sqlite.retrieveConnection(DB_NAME, false);
+                    await conn.close();
+                    await sqlite.closeConnection(DB_NAME, false);
+                } catch { }
+            }
             nativeDb = await sqlite.createConnection(DB_NAME, false, 'no-encryption', 1, false);
+            console.log('[NKAP] Connection created');
         }
 
         await nativeDb.open();
-        console.log('[NKAP] SQLite opened');
+        console.log('[NKAP] 📥 SQLite opened - starting schema checks');
 
-        // Create tables
+        // Create tables one by one for better error tracking
         const tables = [
-            `CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY AUTOINCREMENT, initial_amount REAL NOT NULL, current_amount REAL NOT NULL, critical_threshold REAL NOT NULL, currency TEXT DEFAULT 'XAF', created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`,
+            `CREATE TABLE IF NOT EXISTS settings (id INTEGER PRIMARY KEY AUTOINCREMENT, initial_amount REAL NOT NULL, current_amount REAL NOT NULL, critical_threshold REAL NOT NULL, user_name TEXT, currency TEXT DEFAULT 'XAF', created_at TEXT DEFAULT '', updated_at TEXT DEFAULT '')`,
             `CREATE TABLE IF NOT EXISTS categories (id INTEGER PRIMARY KEY AUTOINCREMENT, name TEXT NOT NULL UNIQUE, icon TEXT NOT NULL, color TEXT NOT NULL)`,
             `CREATE TABLE IF NOT EXISTS budgets (id INTEGER PRIMARY KEY AUTOINCREMENT, category_id INTEGER NOT NULL, amount REAL NOT NULL, spent REAL DEFAULT 0, period_start TEXT NOT NULL, period_end TEXT NOT NULL, is_recurring INTEGER DEFAULT 0, frequency TEXT, created_at TEXT DEFAULT '')`,
             `CREATE TABLE IF NOT EXISTS incomes (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount REAL NOT NULL, source TEXT NOT NULL, note TEXT, created_at TEXT DEFAULT '')`,
             `CREATE TABLE IF NOT EXISTS expenses (id INTEGER PRIMARY KEY AUTOINCREMENT, type TEXT NOT NULL, amount REAL NOT NULL, purpose TEXT NOT NULL, category_id INTEGER, budget_id INTEGER, destination TEXT, note TEXT, created_at TEXT DEFAULT '')`,
         ];
-        for (const sql of tables) {
-            await nativeDb.execute(sql);
-        }
-        console.log('[NKAP] Tables OK');
 
-        // Seed categories
-        for (const cat of DEFAULT_CATEGORIES) {
+        for (let i = 0; i < tables.length; i++) {
             try {
-                await nativeDb.run(
-                    'INSERT OR IGNORE INTO categories (name, icon, color) VALUES (?, ?, ?)',
-                    [cat.name, cat.icon, cat.color]
-                );
-            } catch (e) {
-                console.warn('[NKAP] Cat seed err:', cat.name, e);
+                await nativeDb.execute(tables[i]);
+                console.log(`[NKAP] ✅ Table ${i + 1}/${tables.length} OK`);
+            } catch (err: any) {
+                console.error(`[NKAP] ❌ Error creating table ${i + 1}:`, err.message || err);
             }
         }
 
-        const cats = await nativeDb.query('SELECT * FROM categories');
-        console.log('[NKAP] Categories:', JSON.stringify(cats.values));
-    } catch (error) {
+        // Migration: Add user_name if it doesn't exist
+        console.log('[NKAP] 🔍 Checking settings columns...');
+        try {
+            const tableInfo = await nativeDb.query("PRAGMA table_info(settings)");
+            const columns = tableInfo.values ?? [];
+            const hasUserName = columns.some((col: any) => col.name === 'user_name');
+
+            if (!hasUserName) {
+                console.warn('[NKAP] ⚠️ user_name missing! Attempting ALTER TABLE...');
+                await nativeDb.execute('ALTER TABLE settings ADD COLUMN user_name TEXT');
+                console.log('[NKAP] ✨ Migration: user_name added successfully');
+            } else {
+                console.log('[NKAP] ✅ user_name column is present');
+            }
+        } catch (e: any) {
+            console.error('[NKAP] ❌ Migration check failed:', e.message || e);
+            // Last resort: try adding it anyway in case PRAGMA failed
+            try {
+                await nativeDb.execute('ALTER TABLE settings ADD COLUMN user_name TEXT');
+                console.log('[NKAP] 🚀 Last resort migration: user_name added');
+            } catch (e2) {
+                console.log('[NKAP] ℹ️ Last resort skipped (likely already exists)');
+            }
+        }
+
+        // Seed categories (INSERT OR IGNORE)
+        console.log('[NKAP] 🌱 Seeding categories...');
+        for (const cat of DEFAULT_CATEGORIES) {
+            await nativeDb.run(
+                'INSERT OR IGNORE INTO categories (name, icon, color) VALUES (?, ?, ?)',
+                [cat.name, cat.icon, cat.color]
+            );
+        }
+        console.log('[NKAP] ✅ Categories ready');
+
+    } catch (error: any) {
         console.error('[NKAP] ❌ Native init failed:', error);
-        // Fallback to browser
-        browserDb.init();
-        console.warn('[NKAP] Using browser fallback');
+        const msg = error.message || String(error);
+        throw new Error(`Erreur lors de l'initialisation de la base de données : ${msg}`);
     }
 }
 

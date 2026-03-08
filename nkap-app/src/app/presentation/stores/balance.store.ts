@@ -14,6 +14,8 @@ export class BalanceStore {
 
     readonly currentAmount = computed(() => this._balance()?.currentAmount ?? 0);
     readonly criticalThreshold = computed(() => this._balance()?.criticalThreshold ?? 0);
+    readonly userName = computed(() => this._balance()?.userName ?? 'Utilisateur');
+    readonly currency = computed(() => this._balance()?.currency ?? 'FCFA');
     readonly isInitialized = computed(() => this._balance() !== null);
 
     readonly isNearThreshold = computed(() => {

@@ -6,7 +6,7 @@ import {
   IonBackButton, IonButtons, IonToggle, NavController, ToastController,
 } from '@ionic/angular/standalone';
 import { addIcons } from 'ionicons';
-import { chevronBackOutline } from 'ionicons/icons';
+import { chevronBackOutline, addCircleOutline } from 'ionicons/icons';
 import { ManageBudgetUseCase } from '@app/use-cases';
 import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.repository';
 import { Category, BudgetFrequency } from '@domain/entities';
@@ -31,8 +31,27 @@ import { Category, BudgetFrequency } from '@domain/entities';
               <span>{{ cat.icon }}</span>{{ cat.name }}
             </button>
           }
+          <button class="cat-chip add-cat" (click)="showAddCategory = true">
+            <ion-icon name="add-circle-outline"></ion-icon> Autre
+          </button>
         </div>
       </div>
+
+      <!-- Nouvelle catégorie (inline) -->
+      @if (showAddCategory) {
+        <div class="form-section new-cat-section">
+          <label class="field-label">NOUVELLE CATÉGORIE</label>
+          <div class="new-cat-row">
+            <input type="text" [(ngModel)]="newCatName" class="nkap-input small" placeholder="Nom de la catégorie">
+            <button class="create-cat-btn" (click)="createCategory()" [disabled]="!newCatName.trim()">Créer</button>
+          </div>
+          <div class="emoji-row">
+            @for (e of emojiChoices; track e) {
+              <button class="emoji-btn" [class.active]="newCatIcon === e" (click)="newCatIcon = e">{{ e }}</button>
+            }
+          </div>
+        </div>
+      }
 
       <div class="form-section">
         <label class="field-label">MONTANT DU BUDGET</label>
@@ -92,6 +111,25 @@ import { Category, BudgetFrequency } from '@domain/entities';
       background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); color: #94a3b8;
       cursor: pointer; transition: all 0.2s;
       &.active { background: rgba(74,222,128,0.15); border-color: rgba(74,222,128,0.4); color: #4ade80; }
+      &.add-cat { border-style: dashed; border-color: rgba(74,222,128,0.3); color: #4ade80; }
+    }
+    .new-cat-section {
+      background: rgba(255,255,255,0.03); margin-left: 20px; margin-right: 20px;
+      padding: 16px !important; border-radius: 16px; border: 1px solid rgba(255,255,255,0.08);
+    }
+    .new-cat-row { display: flex; gap: 8px; }
+    .create-cat-btn {
+      padding: 10px 20px; border-radius: 14px; font-size: 13px; font-weight: 600;
+      background: rgba(74,222,128,0.15); border: 1px solid rgba(74,222,128,0.3); color: #4ade80;
+      cursor: pointer; white-space: nowrap;
+      &:disabled { opacity: 0.4; }
+    }
+    .emoji-row { display: flex; flex-wrap: wrap; gap: 8px; margin-top: 10px; }
+    .emoji-btn {
+      width: 40px; height: 40px; border-radius: 10px; font-size: 20px; cursor: pointer;
+      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08);
+      display: flex; align-items: center; justify-content: center;
+      &.active { background: rgba(74,222,128,0.15); border-color: rgba(74,222,128,0.4); }
     }
     .input-wrap { position: relative; }
     .nkap-input {
@@ -140,8 +178,14 @@ export class BudgetFormPage {
   isRecurring = false;
   frequency: BudgetFrequency = 'monthly';
 
+  // New category
+  showAddCategory = false;
+  newCatName = '';
+  newCatIcon = '📌';
+  emojiChoices = ['🍽', '🚌', '🏥', '🎮', '📱', '🏠', '📚', '👔', '⚽', '🎵', '🛒', '💊', '✈️', '🎁', '📌'];
+
   constructor() {
-    addIcons({ chevronBackOutline });
+    addIcons({ chevronBackOutline, addCircleOutline });
     const now = new Date();
     this.periodStart = new Date(now.getFullYear(), now.getMonth(), 1).toISOString().split('T')[0];
     this.periodEnd = new Date(now.getFullYear(), now.getMonth() + 1, 0).toISOString().split('T')[0];
@@ -149,8 +193,20 @@ export class BudgetFormPage {
 
   async ionViewWillEnter() {
     this.categories = await this.categoryRepo.findAll();
-    console.log('[NKAP] Budget form categories:', this.categories.length);
-    if (this.categories.length > 0) this.selectedCategoryId = this.categories[0].id;
+    if (this.categories.length > 0 && this.selectedCategoryId === 0) {
+      this.selectedCategoryId = this.categories[0].id;
+    }
+  }
+
+  async createCategory() {
+    if (!this.newCatName.trim()) return;
+    const colors = ['#f97316', '#06b6d4', '#8b5cf6', '#ec4899', '#14b8a6', '#f59e0b', '#6366f1'];
+    const color = colors[this.categories.length % colors.length];
+    const newCat = await this.categoryRepo.create({ name: this.newCatName.trim(), icon: this.newCatIcon, color });
+    this.categories = [...this.categories, newCat];
+    this.selectedCategoryId = newCat.id;
+    this.showAddCategory = false;
+    this.newCatName = '';
   }
 
   isValid(): boolean {

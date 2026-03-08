@@ -45,6 +45,8 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
       --border: 1px solid rgba(255, 255, 255, 0.05);
       backdrop-filter: blur(20px);
       padding-bottom: env(safe-area-inset-bottom);
+      overflow: visible;
+      contain: none;
     }
     ion-tab-button {
       --color: #64748b;
@@ -53,6 +55,7 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
     .fab-tab {
       --color: #fff;
       position: relative;
+      overflow: visible;
     }
     .fab-circle {
       width: 52px;
@@ -63,7 +66,9 @@ import { home, time, wallet, settings, add } from 'ionicons/icons';
       align-items: center;
       justify-content: center;
       box-shadow: 0 8px 24px rgba(34, 197, 94, 0.4);
-      margin-top: -20px;
+      z-index: 20;
+      // margin-top: -30px;
+      border: 4px solid #0f172a;
       ion-icon {
         font-size: 28px;
         color: #fff;

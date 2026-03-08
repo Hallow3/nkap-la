@@ -291,16 +291,27 @@
     }
 }
 
-.tx-card {
+.nkap-list {
+    background: transparent;
+    padding: 0;
+}
+
+.nkap-item {
+    --background: rgba(255, 255, 255, 0.05);
+    --border-radius: 16px;
+    --padding-start: 0;
+    --inner-padding-end: 0;
+    margin-bottom: 8px;
+    border: 1px solid rgba(255, 255, 255, 0.08);
+    backdrop-filter: blur(20px);
+}
+
+.tx-card-content {
     display: flex;
     justify-content: space-between;
     align-items: center;
-    background: rgba(255, 255, 255, 0.05);
-    border: 1px solid rgba(255, 255, 255, 0.08);
-    backdrop-filter: blur(20px);
-    border-radius: 16px;
+    width: 100%;
     padding: 14px;
-    margin-bottom: 8px;
 
     .tx-left {
         display: flex;
@@ -331,6 +342,7 @@
     .tx-label {
         font-weight: 500;
         font-size: 14px;
+        color: #fff;
     }
 
     .tx-type {

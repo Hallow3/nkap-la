@@ -1,7 +1,7 @@
 // === Value Object: Money ===
 // Encapsulates monetary amounts with currency support and safe arithmetic
 
-export type Currency = 'XAF' | 'EUR' | 'USD';
+export type Currency = 'XAF' | 'EUR' | 'USD' | 'FCFA';
 
 export class Money {
     constructor(
@@ -34,7 +34,7 @@ export class Money {
     }
 
     format(): string {
-        return `${this.amount.toLocaleString('fr-FR')} ${this.currency === 'XAF' ? 'FCFA' : this.currency}`;
+        return `${this.amount.toLocaleString('fr-FR')} ${this.currency}`;
     }
 
     private assertSameCurrency(other: Money): void {

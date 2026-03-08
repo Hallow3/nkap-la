@@ -1,4 +1,4 @@
-import { Component, inject } from '@angular/core';
+import { Component, inject, effect } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { RouterLink } from '@angular/router';
 import {
@@ -10,6 +10,7 @@ import { add } from 'ionicons/icons';
 import { BudgetStore, EnrichedBudget } from '@presentation/stores/budget.store';
 import { ManageBudgetUseCase } from '@app/use-cases';
 import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.repository';
+import { AppRefreshService } from '@infra/services/app-refresh.service';
 
 @Component({
   selector: 'app-budgets',
@@ -27,20 +28,35 @@ import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.re
     <ion-content [fullscreen]="true" class="budgets-content">
       <!-- Summary -->
       <div class="summary-card">
-        <div class="summary-row">
-          <div>
-            <p class="sum-label">BUDGET TOTAL</p>
-            <p class="sum-value">{{ store.totalBudget() | number:'1.0-0':'fr-FR' }} <span>FCFA</span></p>
+        <div class="summary-header">
+          <p class="sum-label">RESTE À DÉPENSER TOTAL</p>
+          <p class="sum-main-value">{{ (store.totalBudget() - store.totalSpent()) | number:'1.0-0':'fr-FR' }} <span>FCFA</span></p>
+        </div>
+        
+        <div class="summary-details">
+          <div class="detail-item">
+            <span class="dot budget"></span>
+            <span class="det-label">Prévu:</span>
+            <span class="det-value">{{ store.totalBudget() | number:'1.0-0':'fr-FR' }}</span>
           </div>
-          <div style="text-align: right;">
-            <p class="sum-label">DÉPENSÉ</p>
-            <p class="sum-value expense">{{ store.totalSpent() | number:'1.0-0':'fr-FR' }}</p>
+          <div class="detail-item">
+            <span class="dot spent"></span>
+            <span class="det-label">Dépensé:</span>
+            <span class="det-value">{{ store.totalSpent() | number:'1.0-0':'fr-FR' }}</span>
           </div>
         </div>
-        <div class="progress-bar lg">
-          <div class="progress-fill" [style.width.%]="store.overallProgress()"></div>
+
+        <div class="progress-container">
+          <div class="progress-bar lg">
+            <div class="progress-fill" [style.width.%]="store.overallProgress()"
+                 [style.background]="store.overallProgress() > 90 ? '#ef4444' : store.overallProgress() > 70 ? '#f59e0b' : 'linear-gradient(90deg, #4ade80, #22c55e)'">
+            </div>
+          </div>
+          <div class="progress-labels">
+            <span>{{ store.overallProgress() }}% consommé</span>
+            <span>{{ (store.totalBudget() - store.totalSpent()) > 0 ? 'Sur la bonne voie' : 'Hors budget' }}</span>
+          </div>
         </div>
-        <p class="sum-hint">{{ store.overallProgress() }}% utilisé • {{ (store.totalBudget() - store.totalSpent()) | number:'1.0-0':'fr-FR' }} FCFA restant</p>
       </div>
 
       <!-- Budget Cards -->
@@ -87,18 +103,29 @@ import { SqliteCategoryRepository } from '@infra/repositories/sqlite-category.re
   styles: [`
     .budgets-content { --background: #0f172a; --color: #fff; }
     .summary-card {
-      margin: 16px 20px; padding: 20px; border-radius: 20px;
-      background: rgba(255,255,255,0.05); border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px);
+      margin: 16px 20px; padding: 24px; border-radius: 24px;
+      background: linear-gradient(145deg, rgba(30, 41, 59, 0.7), rgba(15, 23, 42, 0.8));
+      border: 1px solid rgba(255,255,255,0.08); backdrop-filter: blur(20px);
+      box-shadow: 0 12px 32px rgba(0,0,0,0.2);
     }
-    .summary-row { display: flex; justify-content: space-between; align-items: flex-start; }
-    .sum-label { font-size: 10px; font-weight: 600; color: #64748b; letter-spacing: 1px; }
-    .sum-value { font-size: 24px; font-weight: 800; margin-top: 4px; span { font-size: 14px; color: #64748b; font-weight: 400; } }
-    .sum-value.expense { color: #fb7185; }
-    .sum-hint { color: #64748b; font-size: 12px; text-align: right; margin-top: 8px; }
+    .summary-header { text-align: center; margin-bottom: 20px; }
+    .sum-main-value { font-size: 32px; font-weight: 800; margin-top: 8px; color: #fff;
+      span { font-size: 16px; color: #64748b; font-weight: 400; }
+    }
+    .summary-details { display: flex; justify-content: center; gap: 24px; margin-bottom: 24px; }
+    .detail-item { display: flex; align-items: center; gap: 6px; }
+    .dot { width: 8px; height: 8px; border-radius: 50%; }
+    .dot.budget { background: #64748b; }
+    .dot.spent { background: #fb7185; }
+    .det-label { font-size: 11px; color: #64748b; font-weight: 600; text-transform: uppercase; }
+    .det-value { font-size: 13px; font-weight: 700; color: #e2e8f0; }
+    
+    .progress-container { margin-top: 16px; }
+    .progress-labels { display: flex; justify-content: space-between; margin-top: 8px; font-size: 12px; color: #94a3b8; font-weight: 500; }
     .progress-bar {
-      width: 100%; height: 8px; background: #1e293b; border-radius: 99px; overflow: hidden; margin-top: 16px;
-      &.lg { height: 12px; }
-      .progress-fill { height: 100%; border-radius: 99px; background: linear-gradient(90deg, #4ade80, #fbbf24); transition: width 0.5s; }
+      width: 100%; height: 8px; background: rgba(255,255,255,0.05); border-radius: 99px; overflow: hidden;
+      &.lg { height: 10px; }
+      .progress-fill { height: 100%; border-radius: 99px; background: #4ade80; transition: width 0.6s cubic-bezier(0.34, 1.56, 0.64, 1); }
     }
     .budget-item {
       margin: 0 20px 12px; padding: 16px; border-radius: 20px;
@@ -122,17 +149,32 @@ export class BudgetsPage {
   store = inject(BudgetStore);
   private manageBudget = inject(ManageBudgetUseCase);
   private categoryRepo = inject(SqliteCategoryRepository);
+  private refreshService = inject(AppRefreshService);
 
-  constructor() { addIcons({ add }); }
+  constructor() {
+    addIcons({ add });
+
+    // ✅ REACTIVE: auto-reload when any use case triggers a refresh
+    effect(() => {
+      const counter = this.refreshService.refreshCounter();
+      if (counter > 0) {
+        console.log('[NKAP] Budgets: refresh signal received');
+        this.loadBudgets();
+      }
+    });
+  }
 
   async ionViewWillEnter() {
+    await this.loadBudgets();
+  }
+
+  private async loadBudgets() {
     this.store.setLoading(true);
     try {
       const [budgets, categories] = await Promise.all([
         this.manageBudget.getAll(),
         this.categoryRepo.findAll(),
       ]);
-      console.log('[NKAP] Budgets loaded:', budgets.length, 'Categories:', categories.length);
       this.store.setBudgets(budgets, categories);
     } catch (err) {
       console.error('[NKAP] Budget load error:', err);

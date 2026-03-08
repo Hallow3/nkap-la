@@ -13,6 +13,8 @@ export class InitializeBalanceUseCase {
         if (existing) {
             await this.balanceRepo.updateCurrentAmount(dto.initialAmount);
             await this.balanceRepo.updateThreshold(dto.criticalThreshold);
+            if (dto.userName !== undefined) await this.balanceRepo.updateUserName(dto.userName);
+            if (dto.currency !== undefined) await this.balanceRepo.updateCurrency(dto.currency);
             return (await this.balanceRepo.get())!;
         }
         return await this.balanceRepo.initialize(dto);

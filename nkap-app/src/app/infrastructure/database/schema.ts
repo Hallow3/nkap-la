@@ -6,6 +6,7 @@ import { sqliteTable, text, integer, real } from 'drizzle-orm/sqlite-core';
 // Settings (Balance)
 export const settings = sqliteTable('settings', {
     id: integer('id').primaryKey({ autoIncrement: true }),
+    userName: text('user_name').default(''),
     initialAmount: real('initial_amount').notNull(),
     currentAmount: real('current_amount').notNull(),
     criticalThreshold: real('critical_threshold').notNull(),
